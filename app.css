@@ -143,6 +143,25 @@ a.side-sub:hover{color:var(--text-1)}
 }
 .lead{color:var(--text-2);font-size:15px;max-width:56em}
 
+/* ---------- «План на сегодня» (sk-plan) ---------- */
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
+.today-hero{
+  background:var(--card);border-radius:var(--r-card-group);padding:14px;
+  display:flex;flex-direction:column;gap:14px;justify-content:space-between;
+}
+.hero-head{display:flex;align-items:center;gap:12px;min-height:54px}
+.hero-head .row-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.today-stat{display:flex;align-items:baseline;gap:8px;color:var(--text-2);font-size:15px;flex-wrap:wrap;margin:0}
+.today-stat b{color:var(--text-1);font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.btn.block{width:100%}
+.today-rows{display:flex;flex-direction:column;gap:12px}
+.row-meta{margin-left:auto;display:flex;align-items:center;gap:10px}
+.count{font-weight:800;font-size:15px}
+.count--new{color:var(--accent)}
+.count--due{color:var(--text-3)}
+.nm-row.inert{cursor:default}
+a.nm-row.inert:hover{border-color:transparent;transform:none}
+
 /* ---------- плитки-строки (nm-row) ---------- */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
 .nm-row{
