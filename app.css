@@ -170,12 +170,13 @@ a.nm-row.inert:hover{border-color:transparent;transform:none}
 /* ---------- плитки-строки (nm-row) ---------- */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 /* компактные кнопки: четыре в ряд, как просили */
-.tiles .nm-row{min-height:64px;padding:0 12px;gap:10px}
-.tiles .deck{width:40px;height:40px}
-.tiles .deck .ic{width:20px;height:20px}
+.tiles .nm-row{min-height:64px;padding:0 10px;gap:8px}
+.tiles .deck{width:36px;height:36px}
+.tiles .deck .ic{width:18px;height:18px}
 .tiles .row-title{font-size:14px}
 .tiles .row-sub{font-size:12px}
 .tiles .stub-tag{font-size:10px}
+.tiles .chev .ic{width:16px;height:16px}
 .nm-row{
   display:flex;align-items:center;gap:12px;min-height:74px;padding:0 14px;
   background:var(--card);border:1px solid transparent;border-radius:var(--r-card-group);
