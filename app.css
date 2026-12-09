@@ -99,7 +99,7 @@ a.side-sub:hover{color:var(--text-1)}
 /* ---------- верхняя панель (nm-appbar) ---------- */
 .app-bar{
   position:sticky;top:0;z-index:20;
-  display:flex;align-items:center;gap:16px;height:64px;padding:0 24px;
+  display:flex;align-items:center;gap:16px;height:64px;padding:0 32px;
   background:var(--glass);backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line-subtle);
 }
@@ -136,7 +136,8 @@ a.side-sub:hover{color:var(--text-1)}
 }
 
 /* ---------- контент ---------- */
-.page{padding:20px 24px 60px;display:flex;flex-direction:column;gap:24px;flex:1}
+/* как на сайте: колонка ограничена 1376px, поля 32px — кнопки не растягиваются на всю ширину */
+.page{max-width:1376px;padding:20px 32px 60px;display:flex;flex-direction:column;gap:24px;flex:1}
 .caps{
   font-size:12px;line-height:1.33;font-weight:400;letter-spacing:.6px;text-transform:uppercase;
   color:var(--text-3);margin:0;
@@ -369,7 +370,7 @@ a.g-item:hover{border-color:var(--accent)}
 .steps b{color:var(--text-1)}
 
 footer{
-  padding:18px 24px 32px;color:var(--text-3);font-size:12.5px;
+  max-width:1376px;padding:18px 32px 32px;color:var(--text-3);font-size:12.5px;
   display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
   border-top:1px solid var(--line-subtle);
 }
