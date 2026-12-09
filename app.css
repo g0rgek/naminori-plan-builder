@@ -172,8 +172,21 @@ a.nm-row.inert:hover{border-color:transparent;transform:none}
 .tab{position:relative;padding:10px 2px;font-weight:600;font-size:15px;color:var(--text-3);cursor:default}
 .tab.active{color:var(--text-1)}
 .tab.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:999px;background:var(--accent)}
-.list-head{display:flex;align-items:center;gap:8px}
+.list-head{display:flex;align-items:center;gap:8px;position:relative}
 .list-sub{font-size:14px;color:var(--text-2)}
+.hint-pop{
+  position:absolute;top:30px;left:0;z-index:30;
+  width:min(380px,calc(100vw - 48px));
+  background:var(--card);border:1px solid var(--line-strong);border-radius:var(--r-tile);
+  padding:11px 13px;font-size:13px;line-height:1.45;color:var(--text-2);
+  box-shadow:0 14px 40px rgba(0,0,0,.4);
+}
+.hint-pop::before{
+  content:"";position:absolute;top:-5px;left:10px;width:10px;height:10px;
+  background:var(--card);border-left:1px solid var(--line-strong);border-top:1px solid var(--line-strong);
+  transform:rotate(45deg);
+}
+.hint-pop[hidden]{display:none}
 .hint-dot{
   width:22px;height:22px;border-radius:999px;border:1px solid var(--line-strong);
   background:transparent;color:var(--text-3);font-size:12px;font-weight:700;

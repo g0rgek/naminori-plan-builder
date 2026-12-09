@@ -113,7 +113,12 @@
 
   <div class="list-head">
     <p class="list-sub">Готовые планы обучения от других учеников</p>
-    <button class="hint-dot" id="hint-btn" title="Подсказка">?</button>
+    <button class="hint-dot" id="hint-btn" title="Подсказка" aria-expanded="false">?</button>
+    <div class="hint-pop" id="hint-pop" role="tooltip" hidden>
+      «Импорт из JSON» заменяет текущий план файлом из конструктора (кнопка «Экспорт JSON»).
+      «Поделиться планом» копирует план в буфер обмена или открывает системное меню «Поделиться».
+      Карточка выше — встроенный план N5: клик открывает его в просмотре.
+    </div>
   </div>
 
   <div class="list-actions">
@@ -238,9 +243,25 @@ $("#share-btn").onclick = async () => {
   setTimeout(() => { badge.hidden = true; }, 1800);
 };
 
-$("#hint-btn").onclick = () => {
-  $("#list").innerHTML = `<div class="plan-empty">«Импорт из JSON» заменяет текущий план файлом из конструктора (кнопка «Экспорт JSON»). «Поделиться планом» копирует план в буфер обмена или открывает системное меню «Поделиться».</div>`;
+$("#hint-btn").onclick = e => {
+  e.stopPropagation();
+  const pop = $("#hint-pop");
+  pop.hidden = !pop.hidden;
+  $("#hint-btn").setAttribute("aria-expanded", String(!pop.hidden));
 };
+document.addEventListener("click", e => {
+  const pop = $("#hint-pop");
+  if (!pop.hidden && !e.target.closest("#hint-pop") && !e.target.closest("#hint-btn")) {
+    pop.hidden = true;
+    $("#hint-btn").setAttribute("aria-expanded", "false");
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("#hint-pop").hidden) {
+    $("#hint-pop").hidden = true;
+    $("#hint-btn").setAttribute("aria-expanded", "false");
+  }
+});
 
 renderList();
 </script>
