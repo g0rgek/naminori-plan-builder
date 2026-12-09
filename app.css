@@ -342,14 +342,13 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
 .week:not(.closed) .week-days-wrap{margin-top:-18px}
 .week.closed .week-days-wrap{grid-template-rows:0fr}
 .week-days-clip{overflow:hidden;min-height:0}
-/* раскрытая неделя: серая панель выходит из-под кнопки недели */
+/* раскрытая неделя: заливка уходит под кнопку и продолжается в неё — верх углов прямой и спрятан под кнопкой */
 .week-days{
   display:flex;flex-direction:column;gap:9px;
   padding:14px;margin:0 0 6px;
   background:#232b3a;
-  border:1px solid #2f3949;
-  border-radius:var(--r-card-group);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  border:1px solid #2f3949;border-top:none;
+  border-radius:0 0 var(--r-card-group) var(--r-card-group);
 }
 .week.closed .week-days{background:none;border:none;box-shadow:none;padding:0;margin:0}
 
