@@ -103,6 +103,10 @@ a.side-sub:hover{color:var(--text-1)}
   background:var(--glass);backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line-subtle);
 }
+.app-bar-in{
+  max-width:1376px;margin-inline:auto;width:100%;
+  display:flex;align-items:center;gap:16px;
+}
 .page-title{font-size:25px;line-height:1.21;font-weight:800;display:flex;align-items:baseline;gap:8px;min-width:0}
 .page-title .jp{font-size:15px;color:var(--text-3);font-weight:500}
 .page-title .star{color:var(--text-3);font-size:16px}
@@ -137,7 +141,7 @@ a.side-sub:hover{color:var(--text-1)}
 
 /* ---------- контент ---------- */
 /* как на сайте: колонка ограничена 1376px, поля 32px — кнопки не растягиваются на всю ширину */
-.page{max-width:1376px;padding:20px 32px 60px;display:flex;flex-direction:column;gap:24px;flex:1}
+.page{max-width:1376px;margin-inline:auto;padding:20px 32px 60px;display:flex;flex-direction:column;gap:24px;flex:1;width:100%}
 .caps{
   font-size:12px;line-height:1.33;font-weight:400;letter-spacing:.6px;text-transform:uppercase;
   color:var(--text-3);margin:0;
@@ -370,7 +374,8 @@ a.g-item:hover{border-color:var(--accent)}
 .steps b{color:var(--text-1)}
 
 footer{
-  max-width:1376px;padding:18px 32px 32px;color:var(--text-3);font-size:12.5px;
+  max-width:1376px;margin-inline:auto;width:100%;
+  padding:18px 32px 32px;color:var(--text-3);font-size:12.5px;
   display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
   border-top:1px solid var(--line-subtle);
 }
