@@ -11,14 +11,35 @@
 </head>
 <body>
 
+<aside class="sidebar">
+  <a class="logo" href="index.html">
+    <span class="dot" aria-hidden="true"></span>Naminori <span class="jp">波乗り</span>
+  </a>
+  <nav class="side-nav" aria-label="Разделы">
+    <span class="side-item"><span class="ico" aria-hidden="true">🏠</span>Главная</span>
+    <a class="side-item" href="index.html"><span class="ico" aria-hidden="true">📖</span>Учить</a>
+    <a class="side-sub active" href="plans.html"><span aria-hidden="true">🗓</span>Планы обучения</a>
+    <span class="side-item"><span class="ico" aria-hidden="true">📚</span>Читать</span>
+    <span class="side-item"><span class="ico" aria-hidden="true">📺</span>Смотреть</span>
+    <span class="side-item"><span class="ico" aria-hidden="true">🎧</span>Слушать</span>
+    <span class="side-item"><span class="ico" aria-hidden="true">✍</span>Практика</span>
+    <span class="side-item"><span class="ico" aria-hidden="true">🔤</span>Словарь</span>
+    <span class="side-item"><span class="ico" aria-hidden="true">📈</span>Прогресс</span>
+  </nav>
+  <div class="side-links">
+    <span>Статьи</span>
+    <span>Приложения</span>
+    <span>Бот в Telegram</span>
+    <span>Telegram-канал</span>
+    <span>Поддержать проект</span>
+  </div>
+</aside>
+
+<div class="content">
+
 <header class="app-bar">
   <div class="app-bar-in">
-    <a class="logo" href="index.html">
-      <span class="dot" aria-hidden="true"></span>Naminori <span class="jp">波乗り</span>
-    </a>
-    <nav class="nav">
-      <a href="index.html">← Учить</a>
-    </nav>
+    <h1 class="page-title">Планы обучения <span class="jp">勉強計画</span></h1>
     <span class="badge" id="save-badge">Планы обучения · конструктор</span>
   </div>
 </header>
@@ -26,7 +47,6 @@
 <main class="page">
 
   <section class="hero">
-    <h1>Планы обучения <span class="jp" style="font-size:22px;color:var(--text-3)">勉強計画</span></h1>
     <p class="lead">Конструктор: выберите количество недель, настройте каждую неделю и её дни,
       добавьте задания. Любая картинка режется на полосы — по одной на неделю — и становится
       фоном кнопки недели, как «Большая волна» в демо.</p>
@@ -96,6 +116,8 @@
   <span>Концепт-прототип «Планы обучения» для Naminori</span>
   <span>Всё хранится только в этом браузере · экспорт/импорт — через JSON-файл</span>
 </footer>
+
+</div>
 
 <div class="overlay" id="help" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title">

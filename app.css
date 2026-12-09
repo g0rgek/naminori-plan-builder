@@ -26,7 +26,40 @@ body{
   margin:0; background:var(--bg); color:var(--text-1);
   font:15px/1.55 Roboto,"Noto Sans JP",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;
+  display:grid;grid-template-columns:232px minmax(0,1fr);
 }
+
+/* ---------- сайдбар как на naminori.fun ---------- */
+.sidebar{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:#0c1017;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;gap:18px;padding:18px 12px;
+}
+.sidebar .logo{padding:4px 10px}
+.side-nav{display:flex;flex-direction:column;gap:3px}
+.side-item{
+  display:flex;align-items:center;gap:11px;
+  padding:9px 12px;border-radius:12px;
+  color:var(--text-2);font-weight:600;font-size:14px;transition:.15s;
+}
+a.side-item:hover{background:var(--panel);color:var(--text-1)}
+.side-item.active{background:var(--panel);color:var(--text-1)}
+.side-item .ico{width:22px;text-align:center;font-size:15px;flex-shrink:0}
+.side-sub{
+  display:flex;align-items:center;gap:9px;margin:2px 0 2px 22px;
+  padding:6px 12px;border-radius:10px;border-left:2px solid var(--line-strong);
+  color:var(--text-3);font-weight:600;font-size:12.5px;
+}
+a.side-sub:hover{color:var(--text-1);border-left-color:var(--accent)}
+.side-sub.active{color:var(--accent);border-left-color:var(--orange)}
+.side-links{
+  margin-top:auto;display:flex;flex-direction:column;gap:2px;
+  padding-top:14px;border-top:1px solid var(--line);
+}
+.side-links span{padding:6px 12px;border-radius:10px;color:var(--text-3);font-size:12.5px;font-weight:600}
+.side-links a{padding:6px 12px;border-radius:10px;color:var(--text-3);font-size:12.5px;font-weight:600}
+.side-links a:hover{color:var(--text-1);background:var(--panel)}
+.content{min-width:0}
 .jp{font-family:"Noto Sans JP",Roboto,sans-serif}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,h4,p{margin:0}
@@ -38,7 +71,7 @@ input,select,textarea{
 input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:1px}
 ::placeholder{color:var(--text-3)}
 
-/* ---------- app bar ---------- */
+/* ---------- app bar (внутри контента, справа от сайдбара) ---------- */
 .app-bar{
   position:sticky;top:0;z-index:50;
   background:color-mix(in srgb,var(--card) 88%,transparent);
@@ -47,18 +80,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(
 }
 .app-bar-in{
   max-width:1080px;margin:0 auto;padding:0 20px;height:58px;
-  display:flex;align-items:center;gap:22px;
+  display:flex;align-items:center;gap:14px;
 }
+.page-title{font-size:19px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px}
+.page-title .jp{font-size:13px;color:var(--text-3);font-weight:500}
 .logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.02em}
 .logo .dot{width:9px;height:9px;border-radius:999px;background:var(--accent);align-self:center}
 .logo .jp{font-size:14px;color:var(--text-3);font-weight:500}
-.nav{display:flex;gap:4px;margin-left:8px}
-.nav a,.nav span{
-  padding:7px 12px;border-radius:10px;font-size:14px;color:var(--text-2);font-weight:500;transition:.15s;
-}
-.nav a:hover{color:var(--text-1);background:var(--panel)}
-.nav span{cursor:default;opacity:.55}
-.nav span.active{color:var(--text-1);background:var(--panel)}
 .badge{
   margin-left:auto;white-space:nowrap;
   font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;
@@ -286,9 +314,20 @@ footer{
 }
 
 /* ---------- responsive ---------- */
+@media (max-width:900px){
+  /* узкий экран: сайдбар становится горизонтальной полосой сверху */
+  body{display:block}
+  .sidebar{
+    position:static;height:auto;flex-direction:row;align-items:center;gap:10px;
+    overflow-x:auto;padding:10px 12px;border-right:none;border-bottom:1px solid var(--line);
+  }
+  .side-nav{flex-direction:row;gap:6px}
+  .side-item{padding:7px 10px;white-space:nowrap}
+  .side-sub{margin:0;border-left:none;padding:7px 10px;white-space:nowrap}
+  .side-links{display:none}
+}
 @media (max-width:760px){
   .app-bar-in{height:54px;padding:0 14px;gap:10px}
-  .nav{display:none}
   .page{padding:22px 14px 56px;gap:20px}
   .hero h1{font-size:28px}
   .week-head-btn{flex-wrap:wrap;gap:8px;padding:13px 14px}
