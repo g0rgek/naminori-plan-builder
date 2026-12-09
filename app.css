@@ -1,0 +1,297 @@
+/* Naminori · тёмная тема как на живом сайте naminori.fun */
+:root{
+  --bg:#10141c;          /* фон страницы */
+  --panel:#1f2532;       /* панели, кнопки-заглушки */
+  --card:#171c27;        /* карточки */
+  --tile:#1b2230;        /* вложенные плитки */
+  --line:rgba(216,224,235,.09);
+  --line-strong:rgba(216,224,235,.18);
+  --text-1:#d8e0eb;
+  --text-2:#aeb9cb;
+  --text-3:#93a0b6;
+  --accent:#65a3e3;      /* основной акцент сайта */
+  --accent-hover:#7db2ea;
+  --accent-text:#0c121b;
+  --orange:#ff6b47;      /* акцент раздела «Планы обучения» */
+  --orange-soft:rgba(255,107,71,.14);
+  --success:#4fb598;
+  --warning:#d9a94f;
+  --danger:#e0666f;
+  --info:#65a3e3;
+  --r-card:18px; --r-tile:14px; --r-btn:12px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text-1);
+  font:15px/1.55 Roboto,"Noto Sans JP",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.jp{font-family:"Noto Sans JP",Roboto,sans-serif}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p{margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{
+  font:inherit;color:var(--text-1);background:var(--tile);
+  border:1px solid var(--line-strong);border-radius:10px;padding:8px 11px;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:1px}
+::placeholder{color:var(--text-3)}
+
+/* ---------- app bar ---------- */
+.app-bar{
+  position:sticky;top:0;z-index:50;
+  background:color-mix(in srgb,var(--card) 88%,transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.app-bar-in{
+  max-width:1080px;margin:0 auto;padding:0 20px;height:58px;
+  display:flex;align-items:center;gap:22px;
+}
+.logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.logo .dot{width:9px;height:9px;border-radius:999px;background:var(--accent);align-self:center}
+.logo .jp{font-size:14px;color:var(--text-3);font-weight:500}
+.nav{display:flex;gap:4px;margin-left:8px}
+.nav a,.nav span{
+  padding:7px 12px;border-radius:10px;font-size:14px;color:var(--text-2);font-weight:500;transition:.15s;
+}
+.nav a:hover{color:var(--text-1);background:var(--panel)}
+.nav span{cursor:default;opacity:.55}
+.nav span.active{color:var(--text-1);background:var(--panel)}
+.badge{
+  margin-left:auto;white-space:nowrap;
+  font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);
+}
+
+/* ---------- layout ---------- */
+.page{max-width:1080px;margin:0 auto;padding:34px 20px 70px;display:flex;flex-direction:column;gap:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
+.caps{
+  font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text-3);
+}
+
+/* ---------- кнопки ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-btn);
+  padding:10px 18px;font-weight:700;font-size:14.5px;border:1px solid transparent;transition:.15s;
+  background:var(--panel);color:var(--text-1);
+}
+.btn:hover{border-color:var(--line-strong)}
+.btn.primary{background:var(--accent);color:var(--accent-text)}
+.btn.primary:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.btn.orange{background:var(--orange);color:#1a0d08}
+.btn.orange:hover{background:#ff8261;transform:translateY(-1px)}
+.btn.ghost{border-color:var(--line-strong);color:var(--text-1);background:transparent}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.small{padding:6px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.danger{color:var(--danger)}
+.btn.danger:hover{border-color:var(--danger)}
+
+/* ---------- чипы ---------- */
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:12.5px;font-weight:700;padding:3.5px 11px;border-radius:999px;
+  border:1px solid var(--line-strong);color:var(--text-2);background:var(--tile);
+  white-space:nowrap;
+}
+.chip.accent{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.chip.orange{color:#ff9a7d;border-color:rgba(255,107,71,.4);background:var(--orange-soft)}
+
+/* ---------- лендинг: плитки как на /study ---------- */
+.hero h1{font-size:34px;letter-spacing:-.02em;font-weight:800}
+.hero .lead{margin-top:10px;color:var(--text-2);max-width:44em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tile{
+  display:flex;align-items:center;gap:13px;padding:15px 16px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);transition:.15s;
+  text-align:left;
+}
+.tile .ico{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex-shrink:0;
+  background:var(--panel);
+}
+.tile .t b{display:block;font-size:15.5px;letter-spacing:-.01em}
+.tile .t span{font-size:12.5px;color:var(--text-3)}
+.tile .arrow{margin-left:auto;color:var(--text-3)}
+a.tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tile.stub{cursor:default;opacity:.62;border-style:dashed}
+.tile.stub .arrow{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.tile.feature{
+  border-color:color-mix(in srgb,var(--orange) 55%,transparent);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--orange) 12%,var(--card)),var(--card) 60%);
+}
+.tile.feature .ico{background:var(--orange);color:#1a0d08}
+.tile.feature:hover{border-color:var(--orange)}
+
+/* ---------- конструктор: панель управления ---------- */
+.controls{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.controls .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.controls label{font-size:13px;color:var(--text-3);font-weight:700}
+.controls .field{display:flex;align-items:center;gap:8px}
+.controls input[type=number]{width:90px}
+.controls .spacer{flex:1}
+.note{font-size:12.5px;color:var(--text-3)}
+.note b{color:var(--text-2)}
+.warn{
+  font-size:12.5px;color:var(--warning);
+  background:color-mix(in srgb,var(--warning) 10%,transparent);
+  border-left:3px solid var(--warning);border-radius:0 10px 10px 0;padding:8px 12px;
+}
+
+/* нарезка картинки */
+.slice-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px}
+.slice-preview figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--tile)}
+.slice-preview img{display:block;width:100%;height:44px;object-fit:cover}
+.slice-preview figcaption{font-size:10.5px;color:var(--text-3);text-align:center;padding:3px 0 5px}
+
+/* ---------- недели (общее для редактора и просмотра) ---------- */
+.weeks-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.weeks-head h2{font-size:24px;letter-spacing:-.02em}
+.weeks-head .hint{color:var(--text-3);font-size:13.5px}
+.link-btn{background:none;border:none;font-size:13px;font-weight:600;color:var(--accent);padding:4px 8px}
+.link-btn:hover{text-decoration:underline}
+
+.week{display:flex;flex-direction:column;gap:10px}
+.week-head-btn{
+  width:100%;text-align:left;display:flex;align-items:center;gap:16px;
+  padding:16px 20px;border:1px solid var(--line);border-radius:var(--r-card);transition:.15s;
+  background-color:var(--card);
+  /* неделя = своя полоса цельной картины: полосы складываются в одну картинку */
+  background-image:
+    linear-gradient(90deg, rgba(23,28,39,.95) 0%, rgba(23,28,39,.86) 40%, rgba(23,28,39,.55) 72%, rgba(23,28,39,.32) 100%),
+    var(--week-img, none);
+  background-size:auto,100% 100%;
+  background-position:0 0,50% 50%;
+  background-repeat:no-repeat;
+}
+.week-head-btn:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.week-num{
+  font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);
+  padding:4px 10px;border-radius:999px;white-space:nowrap;
+}
+.week-title{flex:1;min-width:0}
+.week-title h3{font-size:17.5px;letter-spacing:-.01em}
+.week-title .meta{margin-top:5px;display:flex;gap:7px;flex-wrap:wrap;font-size:12.5px;color:var(--text-3)}
+.week-right{display:flex;align-items:center;gap:8px}
+.week-progress{
+  font-size:12.5px;color:var(--text-2);white-space:nowrap;padding:4px 10px;border-radius:999px;
+  background:color-mix(in srgb,var(--tile) 82%,transparent);border:1px solid var(--line);
+  backdrop-filter:blur(4px);
+}
+.chev{transition:.2s;color:var(--text-2);padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--tile) 82%,transparent);border:1px solid var(--line);backdrop-filter:blur(4px)}
+.week.closed .chev{transform:rotate(-90deg)}
+.week-days-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease}
+.week.closed .week-days-wrap{grid-template-rows:0fr}
+.week-days-clip{overflow:hidden;min-height:0}
+.week-days{display:flex;flex-direction:column;gap:9px;padding:12px 2px 4px}
+
+/* редактор недели */
+.editor-week{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.editor-week .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:760px){.editor-week .grid{grid-template-columns:1fr}}
+.editor-week .grid label{font-size:12px;font-weight:700;color:var(--text-3);display:flex;flex-direction:column;gap:5px}
+.editor-week .week-tools{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- день ---------- */
+.day{
+  background:var(--tile);border:1px solid var(--line);border-radius:var(--r-tile);
+  padding:14px 16px;display:flex;flex-direction:column;gap:12px;transition:.15s;
+}
+.day:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.day-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.day-title{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.day-title h4{font-size:15.5px;letter-spacing:-.01em;white-space:nowrap}
+.day-badges{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.day-body{display:flex;flex-direction:column;gap:8px}
+.g-list{display:flex;flex-direction:column;gap:6px}
+.g-item{
+  display:flex;align-items:center;gap:12px;padding:9px 12px;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;transition:.15s;
+}
+a.g-item:hover{border-color:var(--accent);transform:translateY(-1px)}
+.g-item .f{font-size:15px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.g-item .m{flex:1;font-size:13px;color:var(--text-2);min-width:0}
+.g-item .ext{color:var(--text-3);font-size:12px}
+.day-note{font-size:12.5px;color:var(--text-3)}
+.day-note b{color:var(--text-2)}
+.test{
+  font-size:13px;color:var(--text-2);
+  background:color-mix(in srgb,var(--success) 10%,transparent);
+  border-left:3px solid var(--success);
+  border-radius:0 10px 10px 0;padding:8px 12px;
+}
+.day.review-day{background:linear-gradient(0deg,color-mix(in srgb,var(--warning) 6%,transparent),transparent)}
+.day.final-day{
+  background:color-mix(in srgb,var(--orange) 8%,var(--tile));
+  border-color:color-mix(in srgb,var(--orange) 55%,var(--line));
+}
+.final-body{font-size:14px;color:var(--text-2);display:flex;flex-direction:column;gap:6px}
+
+/* редактор дня */
+.editor-day{padding:12px 14px;background:var(--tile);border:1px solid var(--line);border-radius:var(--r-tile);display:flex;flex-direction:column;gap:10px}
+.editor-day .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.editor-day .task-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+@media (max-width:700px){.editor-day .task-row{grid-template-columns:1fr}}
+.editor-day .task-row input{width:100%}
+.icon-btn{
+  width:32px;height:32px;border-radius:9px;border:1px solid var(--line-strong);
+  background:var(--card);color:var(--text-2);display:grid;place-items:center;font-size:14px;
+}
+.icon-btn:hover{border-color:var(--danger);color:var(--danger)}
+.day-kind-study{color:var(--accent)}
+.day-kind-review{color:var(--warning)}
+.day-kind-final{color:var(--orange)}
+
+/* ---------- модалка помощи ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:100;padding:20px;
+  background:rgba(8,11,17,.55);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;
+}
+.overlay[hidden]{display:none}
+.modal{
+  width:min(680px,100%);max-height:min(88vh,780px);overflow:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 24px 70px rgba(0,0,0,.45);
+}
+.modal-head{display:flex;align-items:center;gap:12px;padding:18px 22px 13px;border-bottom:1px solid var(--line)}
+.modal-head .kicker{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.modal-head h3{font-size:17px;letter-spacing:-.01em;margin-top:2px}
+.modal-close{margin-left:auto;background:var(--tile);border:1px solid var(--line);border-radius:10px;width:32px;height:32px;display:grid;place-items:center;font-size:16px;color:var(--text-2)}
+.modal-close:hover{background:var(--panel)}
+.modal-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:12px}
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;counter-reset:g}
+.steps li{
+  position:relative;padding:11px 14px 11px 44px;
+  background:var(--tile);border:1px solid var(--line);border-radius:12px;
+  font-size:13.5px;color:var(--text-2);
+}
+.steps li::before{
+  counter-increment:g;content:counter(g);
+  position:absolute;left:12px;top:11px;width:22px;height:22px;border-radius:999px;
+  background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);
+  font-size:11.5px;font-weight:800;display:grid;place-items:center;
+}
+.steps b{color:var(--text-1)}
+
+footer{
+  max-width:1080px;margin:0 auto;padding:22px 20px 40px;
+  border-top:1px solid var(--line);color:var(--text-3);font-size:12.5px;
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:760px){
+  .app-bar-in{height:54px;padding:0 14px;gap:10px}
+  .nav{display:none}
+  .page{padding:22px 14px 56px;gap:20px}
+  .hero h1{font-size:28px}
+  .week-head-btn{flex-wrap:wrap;gap:8px;padding:13px 14px}
+  .week-title{order:3;flex:1 0 100%}
+  .week-right{margin-left:auto}
+}
