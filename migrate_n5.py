@@ -255,6 +255,15 @@ WEEKS = [
 ]
 
 def build_week(w):
+    videos = []
+    for v in w.get("videos", []):
+        if v["kind"] == "youtube":
+            videos.append({"kind": "youtube", "title": v["title"],
+                           "url": f"https://www.youtube.com/watch?v={v['id']}",
+                           "subs": "", "why": v.get("why", ""), "channel": v.get("channel", "")})
+        else:
+            videos.append({"kind": "anime", "title": v["title"], "url": v["url"],
+                           "subs": v.get("subs", ""), "why": v.get("why", ""), "channel": ""})
     study_days = len(w["days"]) - 1
     kchars = w["kanji"].split(" ")
     per_day = len(kchars) // study_days
@@ -268,36 +277,33 @@ def build_week(w):
         tasks = []
         for slug in day.get("g", []):
             form, meaning = G[slug]
-            tasks.append({"text": f"{form} — {meaning}", "url": f"{NM}/grammar/{slug}"})
-        if di == 0:
-            for v in w.get("videos", []):
-                if v["kind"] == "youtube":
-                    tasks.append({"text": f"🎬 Видео недели: {v['title']} · {v['channel']}",
-                                  "url": f"https://www.youtube.com/watch?v={v['id']}"})
-                else:
-                    tasks.append({"text": f"🎬 Видео недели: {v['title']} · аниме", "url": v["url"]})
-                    tasks.append({"text": f"Субтитры .ass: {v['title']}", "url": v["subs"]})
+            tasks.append({"kind": "grammar", "text": form, "note": meaning,
+                          "url": f"{NM}/grammar/{slug}"})
         if day.get("cd"):
             slug, title = CD[day["cd"]]
-            tasks.append({"text": f"Cure Dolly {day['cd']} · {title}", "url": f"{CURE}/{slug}.html"})
+            tasks.append({"kind": "cd", "text": f"Cure Dolly {day['cd']} · {title}",
+                          "url": f"{CURE}/{slug}.html"})
         for key in day.get("tk", []):
             f, title = TK[key]
-            tasks.append({"text": f"Tae Kim · {title}", "url": f"{TAE}/{f}.html"})
+            tasks.append({"kind": "tk", "text": f"Tae Kim · {title}",
+                          "url": f"{TAE}/{f}.html"})
         if kj:
-            tasks.append({"text": "Кандзи дня: " + " ".join(kj),
+            tasks.append({"kind": "kanji", "text": " ".join(kj),
                           "url": f"{NM}/kanji/{kj[0]}"})
         if di < study_days and not day.get("review"):
-            tasks.append({"text": f"Слова N5: 10–12 новых · «{w['vocab']}»",
+            tasks.append({"kind": "words",
+                          "text": f"Слова N5: 10–12 новых · «{w['vocab']}»",
                           "url": f"{NM}/vocab?level=N5&new=1"})
         if day.get("review"):
-            tasks.append({"text": day["review"]})
+            tasks.append({"kind": "review", "text": day["review"]})
         if day.get("test"):
-            tasks.append({"text": day["test"]})
+            tasks.append({"kind": "test", "text": day["test"]})
         if day.get("final"):
-            tasks.append({"text": day["final"]})
+            tasks.append({"kind": "final", "text": day["final"]})
         kind = "final" if day.get("final") else ("review" if day.get("review") and not day.get("g") else "study")
         days.append({"kind": kind, "title": "", "tasks": tasks})
-    return {"theme": w["theme"], "vocab": w["vocab"], "kanji": w["kanji"], "days": days}
+    return {"theme": w["theme"], "vocab": w["vocab"], "kanji": w["kanji"],
+            "videos": videos, "days": days}
 
 plan = {"name": "JLPT N5 за 2 месяца", "weeks": [build_week(w) for w in WEEKS]}
 
@@ -307,7 +313,7 @@ for i in range(1, 9):
         strips.append("data:image/jpeg;base64," + base64.b64encode(f.read()).decode("ascii"))
 
 payload = {
-    "app": "naminori-plans-builder", "version": 1,
+    "app": "naminori-plans-builder", "version": 2,
     "plan": plan, "strips": strips,
     "imageName": "hokusai.jpg (нарезка демо)", "source": "",
     "migratedFrom": "naminori-plans-demo",
