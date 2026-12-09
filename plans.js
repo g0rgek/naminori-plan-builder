@@ -17,6 +17,7 @@ let imageName = "";
 let imgFile = null;                // File в этой сессии (для перенарезки)
 let sourceData = "";               // dataURL уменьшенного оригинала — для перенарезки после перезагрузки
 let mode = "edit";                 // "edit" | "view"
+let seededNow = false;             // план загружен из встроенного N5 → стартуем в просмотре
 let allOpen = false;
 let saveWarn = "";
 
@@ -91,7 +92,7 @@ function loadState() {
   const wantSeed = new URLSearchParams(location.search).get("plan") === "seed";
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch { raw = null; }
-  if (wantSeed && seed) { cloneSeed(seed); return; }
+  if (wantSeed && seed) { cloneSeed(seed); seededNow = true; return; }
   if (raw && raw.plan && Array.isArray(raw.plan.weeks) && raw.plan.weeks.length && !isFiller(raw.plan)) {
     plan = raw.plan;
     strips = Array.isArray(raw.strips) ? raw.strips : [];
@@ -99,6 +100,7 @@ function loadState() {
     sourceData = raw.source || "";
   } else if (seed) {
     cloneSeed(seed);          // пустое/чужое хранилище → встроенный план N5
+    seededNow = true;
   } else {
     plan = emptyPlan();
   }
@@ -524,5 +526,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !helpOverl
 
 /* ---------------- start ---------------- */
 loadState();
+if (seededNow) mode = "view";      // готовый план — сразу «глазами ученика»
+$("#mode-btn").textContent = mode === "edit" ? "Режим: Просмотр" : "Режим: Редактор";
 renderAll();
 saveState();
