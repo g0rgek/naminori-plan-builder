@@ -350,7 +350,7 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
   border:1px solid #2f3949;border-top:none;
   border-radius:0 0 var(--r-card-group) var(--r-card-group);
 }
-.week.closed .week-days{background:none;border:none;box-shadow:none;padding:0;margin:0}
+/* заливка не гаснет по клику: она лежит внутри .week-days-clip и схлопывается вместе с контентом */
 
 /* редактор недели */
 .editor-week{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
