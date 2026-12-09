@@ -18,6 +18,8 @@
 | `app.css` | Тёмкая тема naminori (палитра **winter**, токены сняты с живого сайта) |
 | `backgrounds/fuji-winter.svg` | Фоновый арт-слой сайта (скачан с naminori.fun/backgrounds) |
 | `mascot/surfer.webp` | Талисман-сёрфер из сайдбара сайта (скачан с naminori.fun/mascot) |
+| `plans/n5-jlpt.json` | Мигрированный демо-план «JLPT N5 за 2 месяца» (8 недель, 56 дней, 290 заданий, нарезка hokusai) — импортируется кнопкой «Импорт из JSON» |
+| `migrate_n5.py` | Скрипт миграции демо-плана в формат конструктора: `py migrate_n5.py` |
 
 ## Как пользоваться
 
