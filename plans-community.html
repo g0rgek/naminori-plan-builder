@@ -133,7 +133,7 @@
   </div>
 
   <section>
-    <h2 class="caps" style="margin-bottom:12px">Мои планы</h2>
+    <h2 class="caps" style="margin-bottom:12px">Планы</h2>
     <div class="plan-list" id="list"></div>
   </section>
 
@@ -146,6 +146,7 @@
 
 </div>
 
+<script src="seed-plan.js?v=1"></script>
 <script>
 "use strict";
 const KEY = "nm-plans-builder-v1";
@@ -167,26 +168,38 @@ function stats(plan) {
   return { weeks: plan.weeks.length, days, tasks };
 }
 
-function renderList() {
-  const data = load();
-  const list = $("#list");
-  const plan = data && data.plan && Array.isArray(data.plan.weeks) && data.plan.weeks.length ? data.plan : null;
-  if (!plan) {
-    list.innerHTML = `<div class="plan-empty">Планов пока нет — нажмите <b>«＋ Новый план»</b>, чтобы собрать свой, или <b>«Импорт из JSON»</b>.</div>`;
-    return;
-  }
+const SEED = window.NM_SEED_PLAN && window.NM_SEED_PLAN.plan
+  && Array.isArray(window.NM_SEED_PLAN.plan.weeks) && window.NM_SEED_PLAN.plan.weeks.length
+  ? window.NM_SEED_PLAN : null;
+const isFiller = p => !p || !(p.name || "").trim() ||
+  !(p.weeks || []).some(w => (w.days || []).some(d => (d.tasks || []).length));
+
+function rowHtml(plan, author, href) {
   const s = stats(plan);
   const name = (plan.name || "").trim() || "Без названия";
-  list.innerHTML = `
-    <a class="plan-row" href="plans.html">
+  return `
+    <a class="plan-row" href="${href}">
       <span class="deck deck--orange"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span>
       <span class="row-text">
         <span class="row-title">${esc(name)}</span>
-        <span class="row-sub">${s.weeks} ${plural(s.weeks, ["неделя", "недели", "недель"])} · ${s.days} ${plural(s.days, ["день", "дня", "дней"])} · ${s.tasks} ${plural(s.tasks, ["задание", "задания", "заданий"])} · автор: Вы</span>
+        <span class="row-sub">${s.weeks} ${plural(s.weeks, ["неделя", "недели", "недель"])} · ${s.days} ${plural(s.days, ["день", "дня", "дней"])} · ${s.tasks} ${plural(s.tasks, ["задание", "задания", "заданий"])} · автор: ${esc(author)}</span>
       </span>
       <span class="chip accent">${s.weeks} нед.</span>
       <span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
     </a>`;
+}
+
+function renderList() {
+  const data = load();
+  const saved = data && data.plan && Array.isArray(data.plan.weeks) && data.plan.weeks.length && !isFiller(data.plan) ? data.plan : null;
+  const rows = [];
+  if (SEED) rows.push(rowHtml(SEED.plan, "Naminori", "plans.html?plan=seed"));
+  if (saved && !(SEED && saved.name === SEED.plan.name && stats(saved).tasks === stats(SEED.plan).tasks)) {
+    rows.push(rowHtml(saved, "Вы", "plans.html"));
+  }
+  $("#list").innerHTML = rows.length
+    ? rows.join("")
+    : `<div class="plan-empty">Планов пока нет — нажмите <b>«＋ Новый план»</b>, чтобы собрать свой, или <b>«Импорт из JSON»</b>.</div>`;
 }
 
 $("#new-btn").onclick = () => { location.href = "plans.html"; };
@@ -211,7 +224,8 @@ function list2(msg) {
 
 $("#share-btn").onclick = async () => {
   const data = load();
-  const plan = data && data.plan ? data.plan : null;
+  const saved = data && data.plan && !isFiller(data.plan) ? data.plan : null;
+  const plan = saved || (SEED ? SEED.plan : null);
   if (!plan) { list2("нечего делить — планов пока нет"); return; }
   const s = stats(plan);
   const text = `План «${plan.name || "Без названия"}»: ${s.weeks} нед. · ${s.days} дн. · ${s.tasks} заданий`;

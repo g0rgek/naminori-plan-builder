@@ -51,6 +51,19 @@ const KIND = {
 };
 
 /* ---------------- storage ---------------- */
+const seedPayload = () => {
+  const s = window.NM_SEED_PLAN;
+  return s && s.plan && Array.isArray(s.plan.weeks) && s.plan.weeks.length ? s : null;
+};
+const isFiller = p => !p || !(p.name || "").trim() ||
+  !(p.weeks || []).some(w => (w.days || []).some(d => (d.tasks || []).length));
+function cloneSeed(s) {
+  plan = JSON.parse(JSON.stringify(s.plan));
+  strips = Array.isArray(s.strips) ? [...s.strips] : [];
+  imageName = s.imageName || "";
+  sourceData = s.source || "";
+}
+
 function saveState() {
   const payload = { app: "naminori-plans-builder", version: 1, plan, strips, imageName, source: sourceData };
   try {
@@ -74,13 +87,18 @@ let saveTimer = 0;
 const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 400); };
 
 function loadState() {
+  const seed = seedPayload();
+  const wantSeed = new URLSearchParams(location.search).get("plan") === "seed";
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch { raw = null; }
-  if (raw && raw.plan && Array.isArray(raw.plan.weeks)) {
+  if (wantSeed && seed) { cloneSeed(seed); return; }
+  if (raw && raw.plan && Array.isArray(raw.plan.weeks) && raw.plan.weeks.length && !isFiller(raw.plan)) {
     plan = raw.plan;
     strips = Array.isArray(raw.strips) ? raw.strips : [];
     imageName = raw.imageName || "";
     sourceData = raw.source || "";
+  } else if (seed) {
+    cloneSeed(seed);          // пустое/чужое хранилище → встроенный план N5
   } else {
     plan = emptyPlan();
   }
