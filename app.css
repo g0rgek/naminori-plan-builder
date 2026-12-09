@@ -167,6 +167,33 @@ a.side-sub:hover{color:var(--text-1)}
 .nm-row.inert{cursor:default}
 a.nm-row.inert:hover{border-color:transparent;transform:none}
 
+/* ---------- список планов (как «Колоды сообщества») ---------- */
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line-subtle)}
+.tab{position:relative;padding:10px 2px;font-weight:600;font-size:15px;color:var(--text-3);cursor:default}
+.tab.active{color:var(--text-1)}
+.tab.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:999px;background:var(--accent)}
+.list-head{display:flex;align-items:center;gap:8px}
+.list-sub{font-size:14px;color:var(--text-2)}
+.hint-dot{
+  width:22px;height:22px;border-radius:999px;border:1px solid var(--line-strong);
+  background:transparent;color:var(--text-3);font-size:12px;font-weight:700;
+  display:grid;place-items:center;
+}
+.hint-dot:hover{color:var(--text-1);border-color:var(--accent)}
+.list-actions{display:flex;gap:10px;flex-wrap:wrap}
+.plan-list{display:flex;flex-direction:column;gap:10px}
+.plan-row{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  background:var(--card);border:1px solid transparent;border-radius:var(--r-card-group);
+  transition:border-color .15s,transform .15s;
+}
+a.plan-row:hover{border-color:var(--accent);transform:translateY(-2px)}
+.plan-row .row-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.plan-row .row-title{font-weight:700;font-size:15px}
+.plan-row .row-sub{font-size:12.5px;color:var(--text-3)}
+.plan-empty{padding:16px;background:var(--card);border-radius:var(--r-card-group);color:var(--text-2);font-size:14px}
+.warn-inline{color:var(--warning)}
+
 /* ---------- плитки-строки (nm-row) ---------- */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
 /* компактные кнопки: четыре в ряд, как просили */
