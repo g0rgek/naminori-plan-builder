@@ -306,7 +306,7 @@ function weekPreviewHtml(wi, week, startDay) {
   const days = week.days.map((d, di) => dayPreviewHtml(startDay + di, d)).join("");
   const tasks = weekTasks(week);
   const kj = kanjiCount(week);
-  return `<section class="week${wi === 0 && !allOpen ? "" : " closed"}" data-week="${wi}" style="--week-img:${strip}">
+  return `<section class="week${allOpen ? "" : " closed"}" data-week="${wi}" style="--week-img:${strip}">
     <button class="week-head-btn" data-toggle="${wi}">
       <span class="week-num">Неделя ${wi + 1}</span>
       <span class="week-title">
@@ -349,7 +349,7 @@ function renderWeeks() {
     const total = plan.weeks.reduce((n, w) => n + w.days.length, 0);
     $("#plans-hint").textContent = `${plan.weeks.length} ${plural(plan.weeks.length, ["неделя", "недели", "недель"])} · ${total} ${plural(total, ["день", "дня", "дней"])} · полоса картинки = фон кнопки недели`;
     $("#plans-heading").textContent = plan.name ? plan.name : "План по неделям";
-    root.querySelectorAll(".week").forEach(el => el.classList.toggle("closed", !allOpen && Number(el.dataset.week) !== 0));
+    root.querySelectorAll(".week").forEach(el => el.classList.toggle("closed", !allOpen));
   }
 }
 
