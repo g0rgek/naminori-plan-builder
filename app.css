@@ -336,13 +336,15 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
 }
 .chev{transition:transform .2s;color:var(--text-2);padding:4px 8px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--tile) 82%,transparent);border:1px solid var(--line-subtle);backdrop-filter:blur(4px)}
 .week.closed .chev{transform:rotate(-90deg)}
+/* панель выходит из-под кнопки недели: смещение задаём на обёртку (внутри .week-days-clip её срезал бы overflow:hidden) — только пока неделя открыта */
 .week-days-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease}
+.week:not(.closed) .week-days-wrap{margin-top:-10px}
 .week.closed .week-days-wrap{grid-template-rows:0fr}
 .week-days-clip{overflow:hidden;min-height:0}
 /* раскрытая неделя: серая панель выходит из-под кнопки недели — верхние углы прямые, панель примыкает к кнопке */
 .week-days{
   display:flex;flex-direction:column;gap:9px;
-  padding:14px;margin:-10px 0 6px;
+  padding:14px;margin:0 0 6px;
   background:#232b3a;
   border:1px solid #2f3949;border-top:none;
   border-radius:0 0 var(--r-card-group) var(--r-card-group);
