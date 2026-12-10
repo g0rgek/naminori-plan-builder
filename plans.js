@@ -387,7 +387,6 @@ function daysListHtml(wi) {
     return `
     <div class="list-row" draggable="true" data-index="${di}">
       <span class="grip" aria-hidden="true">⠿</span>
-      <span class="chip day-chip">📅 День ${di + 1}</span>
       <span class="chip kind-chip ${kind === "review" ? "accent" : kind === "final" ? "orange" : ""}">${KIND[kind].label}</span>
       <button class="row-main" data-act="day-edit" data-week="${wi}" data-day="${di}">
         <b>${esc(d.title) || "День " + (di + 1)}</b>
