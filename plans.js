@@ -450,7 +450,7 @@ function dayFormHtml(wi, di, day) {
         ${taskLineHtml(wi, di, ti, t)}
         ${kjTilesHtml(t.text)}
       </div>`).join("")}
-      <div class="row"><span class="spacer"></span>${addBtn("kanji", "＋ кандзи")}</div>
+      ${groups.kj.length ? "" : `<div class="row"><span class="spacer"></span>${addBtn("kanji", "＋ кандзи")}</div>`}
     </div>`;
   const notesCol = groups.notes.length ? `
     <div class="col col-notes">
