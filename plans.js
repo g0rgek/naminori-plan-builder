@@ -335,7 +335,8 @@ function crumbsHtml() {
 
 function weeksListHtml() {
   const rows = plan.weeks.map((w, wi) => `
-    <div class="list-row">
+    <div class="list-row" draggable="true" data-index="${wi}">
+      <span class="grip" aria-hidden="true">⠿</span>
       <span class="week-num">Неделя ${wi + 1}</span>
       <button class="row-main" data-act="week-days" data-week="${wi}">
         <b>${esc(w.theme) || "Без темы"}</b>
@@ -360,7 +361,8 @@ function daysListHtml(wi) {
       .flatMap(t => (t.text || "").split(/\s+/)).filter(Boolean).length;
     const hasGroup = (d.tasks || []).some(t => (t.group || "").trim());
     return `
-    <div class="list-row">
+    <div class="list-row" draggable="true" data-index="${di}">
+      <span class="grip" aria-hidden="true">⠿</span>
       <span class="chip day-chip">📅 День ${di + 1}</span>
       <span class="chip kind-chip ${kind === "review" ? "accent" : kind === "final" ? "orange" : ""}">${KIND[kind].label}</span>
       <button class="row-main" data-act="day-edit" data-week="${wi}" data-day="${di}">
@@ -1004,6 +1006,55 @@ document.addEventListener("click", e => {
       commit(); return;
     default: return;
   }
+});
+
+/* ---------- drag-and-drop: перетаскивание строк недель и дней ---------- */
+const reorder = (arr, from, to) => {
+  if (from === to || from < 0 || to < 0 || from >= arr.length || to >= arr.length) return;
+  const [x] = arr.splice(from, 1);
+  arr.splice(to, 0, x);
+};
+let drag = null;   /* { kind: "week" | "day", wi, from } */
+
+document.addEventListener("dragstart", e => {
+  const row = e.target.closest(".list-row[draggable]");
+  if (!row) return;
+  const from = Number(row.dataset.index);
+  drag = nav.wi === null
+    ? { kind: "week", from }
+    : { kind: "day", wi: nav.wi, from };
+  row.classList.add("dragging");
+  if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(from)); }
+});
+
+document.addEventListener("dragover", e => {
+  if (!drag) return;
+  const row = e.target.closest(".list-row[draggable]");
+  if (!row) return;
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+  const to = Number(row.dataset.index);
+  document.querySelectorAll(".list-row.drag-over").forEach(r => r.classList.remove("drag-over"));
+  if (to !== drag.from) row.classList.add("drag-over");
+});
+
+document.addEventListener("drop", e => {
+  if (!drag) return;
+  const row = e.target.closest(".list-row[draggable]");
+  if (!row) return;
+  e.preventDefault();
+  const to = Number(row.dataset.index);
+  const d = drag; drag = null;
+  closeAllModals();
+  if (d.kind === "week") reorder(plan.weeks, d.from, to);
+  else reorder(plan.weeks[d.wi]?.days || [], d.from, to);
+  commit();
+});
+
+document.addEventListener("dragend", () => {
+  drag = null;
+  document.querySelectorAll(".list-row.dragging,.list-row.drag-over").forEach(r =>
+    r.classList.remove("dragging", "drag-over"));
 });
 
 /* аккордеон недель в режиме просмотра */

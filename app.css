@@ -600,6 +600,12 @@ button.crumb:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line-s
 .crumb-sep{color:var(--text-3)}
 .list-table{display:flex;flex-direction:column;gap:8px}
 .list-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:var(--tile);border:1px solid var(--line-subtle);border-radius:12px}
+/* drag-and-drop строк */
+.list-row[draggable]{cursor:grab}
+.list-row[draggable]:active{cursor:grabbing}
+.grip{color:var(--text-3);font-size:13px;user-select:none}
+.list-row.dragging{opacity:.45}
+.list-row.drag-over{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .list-row .btn.small{height:32px}
 .row-main{flex:1;min-width:200px;text-align:left;display:flex;flex-direction:column;gap:3px;background:none;border:none;padding:0;cursor:pointer;color:var(--text-1)}
 .row-main b{font-size:14.5px}
