@@ -304,6 +304,7 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
 
 /* ---------- недели ---------- */
 .weeks-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.weeks-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
 .weeks-head .btn{align-self:center}
 .weeks-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
 .weeks-head .hint{color:var(--text-3);font-size:13px}

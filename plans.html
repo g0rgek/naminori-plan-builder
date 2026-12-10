@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 </head>
 <body>
 
@@ -153,8 +153,10 @@
   <div class="weeks-head">
     <h2 id="plans-heading">Недели плана</h2>
     <span class="hint" id="plans-hint"></span>
-    <button class="link-btn" id="toggle-all" hidden>развернуть все</button>
-    <button class="btn small primary" id="mode-btn">Редактировать</button>
+    <span class="weeks-actions">
+      <button class="link-btn" id="toggle-all" hidden>развернуть все</button>
+      <button class="btn small primary" id="mode-btn">Редактировать</button>
+    </span>
   </div>
 
   <div id="weeks" style="display:flex;flex-direction:column;gap:18px">
