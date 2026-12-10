@@ -7,7 +7,7 @@
 
 const STORE_KEY = "nm-plans-builder-v1";
 const DEFAULT_DAYS = 7;
-const SEED_VERSION = 2;          // модель с kind у заданий и videos у недель
+const SEED_VERSION = 3;          // неделя = материалы (концепция «видео недели» ушла)
 const SLICE_WIDTH = 2000;          // как в демо: полосы 2000 px wide
 const $ = sel => document.querySelector(sel);
 
@@ -27,7 +27,6 @@ const makeWeek = days => ({
   theme: "Тема недели",
   vocab: "",
   kanji: "",
-  videos: [],
   materials: [],
   days: Array.from({ length: days || DEFAULT_DAYS }, () => makeDay()),
 });
@@ -113,11 +112,17 @@ function loadState() {
   if (wantNew) { plan = makeFreshPlan(); strips = []; imageName = ""; sourceData = ""; return; }
   if (wantSeed && seed) { cloneSeed(seed); seededNow = true; return; }
   if (raw && raw.plan && Array.isArray(raw.plan.weeks) && raw.plan.weeks.length && !isFiller(raw.plan)) {
-    // старый seed-план (version 1) заменяем свежим — в нём ещё нет kind/videos
+    // старый сохранённый план заменяем свежим сидом — модель устарела
     const staleSeed = seed && raw.version !== SEED_VERSION && raw.plan.name === seed.plan.name;
     if (staleSeed) { cloneSeed(seed); seededNow = true; return; }
     plan = raw.plan;
-    plan.weeks.forEach(w => { if (!Array.isArray(w.videos)) w.videos = []; if (!Array.isArray(w.materials)) w.materials = []; });
+    /* старые сохранённые планы: videos → materials, потом videos убираем */
+    plan.weeks.forEach(w => {
+      if (!Array.isArray(w.materials)) {
+        w.materials = (w.videos || []).map(v => ({ kind: "video", title: v.title || "Видео", url: v.url || "" }));
+      }
+      delete w.videos;
+    });
     strips = Array.isArray(raw.strips) ? raw.strips : [];
     imageName = raw.imageName || "";
     sourceData = raw.source || "";
@@ -261,29 +266,15 @@ function dayEditorHtml(wi, di, day) {
 
 const MAT_KIND = { video: "Видео", image: "Картинка", podcast: "Подкаст", link: "Ссылка" };
 
-function videosEditorHtml(wi, week) {
-  const videos = week.videos || [];
+function materialsEditorHtml(wi, week) {
   const materials = week.materials || [];
   return `<div class="videos-box">
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <span class="chip">🎬 Видео недели</span>
-      <span class="note">${videos.length} ${plural(videos.length, ["видео", "видео", "видео"])}</span>
+      <span class="chip">🧭 Материалы недели</span>
+      <span class="note">${materials.length} ${plural(materials.length, ["материал", "материала", "материалов"])}</span>
       <span style="flex:1"></span>
-      <button class="btn small ghost" data-act="video-add" data-week="${wi}">＋ видео</button>
       <button class="btn small ghost" data-act="mat-add" data-week="${wi}">＋ материал</button>
     </div>
-    ${videos.map((v, vi) => `
-      <div class="video-row">
-        <select data-week="${wi}" data-vi="${vi}" data-vfield="kind" title="Источник">
-          <option value="youtube"${v.kind === "youtube" ? " selected" : ""}>YouTube</option>
-          <option value="anime"${v.kind === "anime" ? " selected" : ""}>Аниме</option>
-        </select>
-        <input type="text" data-week="${wi}" data-vi="${vi}" data-vfield="title" value="${esc(v.title)}" placeholder="Название видео">
-        <input type="text" data-week="${wi}" data-vi="${vi}" data-vfield="url" value="${esc(v.url)}" placeholder="Ссылка: watch / страница аниме">
-        <button class="icon-btn" data-act="video-del" data-week="${wi}" data-vi="${vi}" title="Удалить видео">✕</button>
-      </div>
-      ${v.kind === "anime" ? `<div class="video-row full"><input type="text" data-week="${wi}" data-vi="${vi}" data-vfield="subs" value="${esc(v.subs)}" placeholder="Субтитры .ass (jimaku.cc)"></div>` : ""}
-      <div class="video-row full"><input type="text" data-week="${wi}" data-vi="${vi}" data-vfield="why" value="${esc(v.why)}" placeholder="Почему это видео для недели (одна строка)"></div>`).join("")}
     ${materials.map((m, mi) => `
       <div class="video-row">
         <select data-week="${wi}" data-mi="${mi}" data-mfield="kind" title="Тип материала">
@@ -319,7 +310,7 @@ function weekEditorHtml(wi, week) {
         <input type="text" class="jp" data-week="${wi}" data-field="kanji" value="${esc(week.kanji)}" placeholder="一 人 二 十 日 月 …">
       </label>
     </div>
-    <div class="week-days">${videosEditorHtml(wi, week)}${days}</div>
+    <div class="week-days">${materialsEditorHtml(wi, week)}${days}</div>
     <div><button class="btn small ghost" data-act="day-add" data-week="${wi}">＋ день</button></div>
   </section>`;
 }
@@ -414,36 +405,16 @@ function dayPreviewHtml(num, day) {
 }
 
 function weekExtrasHtml(wi, week) {
-  const videos = week.videos || [];
   const materials = week.materials || [];
   const wordsUrl = "https://naminori.fun/vocab?level=N5&new=1";
   const matHtml = materials.length ? materialsCardHtml(wi, week) : "";
-  const vidHtml = videos.length ? `
-    <section class="mine-card" data-vweek="${wi}">
-      <div class="mine-cover" aria-hidden="true">
-        <span class="jp cov-jp">動画</span><span class="play">▶</span><span class="cov-lbl"></span>
-      </div>
-      <div class="mine-body">
-        <div class="mine-kicker">🎬 Видео недели · майнинг слов</div>
-        <div class="vid-nav">
-          <button class="vid-arrow" data-vprev title="Предыдущее видео">‹</button>
-          <div class="vid-tabs"></div>
-          <button class="vid-arrow" data-vnext title="Следующее видео">›</button>
-        </div>
-        <h4 data-title></h4>
-        <div class="mine-meta" data-meta></div>
-        <p data-why></p>
-        <div class="anime-tip" data-tip></div>
-        <div class="mine-actions" data-actions></div>
-      </div>
-    </section>` : "";
-  const linksHtml = (videos.length || materials.length) ? `
+  const linksHtml = materials.length ? `
     <div class="week-links">
       <span class="lbl">📚 Слова недели</span>
       <a href="${wordsUrl}" target="_blank" rel="noopener">учить новые →</a>
       <a href="https://naminori.fun/vocab/decks" target="_blank" rel="noopener">все колоды →</a>
     </div>` : "";
-  return vidHtml + matHtml + linksHtml;
+  return matHtml + linksHtml;
 }
 
 /* карточка «Материалы недели»: стрелки ‹ › и белые точки-индикаторы по центру снизу */
@@ -478,7 +449,7 @@ function materialsCardHtml(wi, week) {
 function weekPreviewHtml(wi, week, startDay) {
   /* одинарные кавычки внутри url(): строка встаёт в style="…" с двойными кавычками */
   const strip = strips[wi] ? `url('${strips[wi]}')` : "none";
-  const videos = week.videos || [];
+  const materials = week.materials || [];
   const days = week.days.map((d, di) => dayPreviewHtml(startDay + di, d)).join("");
   const tasks = weekTasks(week);
   const kj = kanjiCount(week);
@@ -495,7 +466,7 @@ function weekPreviewHtml(wi, week, startDay) {
         </span>
       </span>
       <span class="week-right">
-        ${videos.length ? `<span class="week-video" title="Видео недели для майнинга слов">🎬 <em>видео</em></span>` : ""}
+        ${materials.length ? `<span class="week-video" title="Материалы недели">🧭 <em>материалы</em></span>` : ""}
         <span class="week-progress">${tasks} ${plural(tasks, ["задание", "задания", "заданий"])}</span>
         <span class="chev">▾</span>
       </span>
@@ -504,8 +475,7 @@ function weekPreviewHtml(wi, week, startDay) {
   </section>`;
 }
 
-/* ---------------- карусель материалов и слайдер «видео недели» ---------------- */
-let vidIdx = [];
+/* ---------------- карусель материалов ---------------- */
 let matIdx = [];
 const mountCarousel = car => {
   const idx = +car.dataset.idx || 0;
@@ -514,33 +484,6 @@ const mountCarousel = car => {
   car.querySelector(".cd-slot").replaceChildren(store[Math.min(idx, store.length - 1)].cloneNode(true));
   car.querySelectorAll(".cd-dot").forEach((d, i) => d.classList.toggle("on", i === idx));
 };
-
-function renderSlide(wi) {
-  const card = document.querySelector(`.mine-card[data-vweek="${wi}"]`);
-  if (!card) return;
-  const videos = plan.weeks[wi].videos || [];
-  const idx = vidIdx[wi] || 0;
-  const v = videos[idx];
-  if (!v) return;
-  card.querySelector(".cov-jp").textContent = v.kind === "anime" ? "アニメ" : "動画";
-  card.querySelector(".cov-lbl").textContent = "неделя " + (wi + 1) +
-    (videos.length > 1 ? ` · ${idx + 1}/${videos.length}` : "");
-  card.querySelector("[data-title]").textContent = v.title || "Видео недели";
-  card.querySelector("[data-meta]").textContent =
-    v.kind === "youtube" ? (v.channel || "YouTube") : "аниме · субтитры .ass с jimaku.cc";
-  card.querySelector("[data-why]").textContent = v.why || "";
-  card.querySelector("[data-tip]").innerHTML = v.kind === "anime"
-    ? `🔤 <b>Субтитры:</b> скачайте <b>.ass</b> с jimaku.cc (кнопка «Субтитры») → на сайте с аниме нажмите <b>Ctrl+Shift+F</b> и выберите файл → сверху через asbplayer поставьте задержку <b>−9,5 с</b>, чтобы субтитры совпали с видеорядом.`
-    : `🔤 <b>Субтитры:</b> ничего настраивать не нужно — японские субтитры включаются в настройках расширения.`;
-  card.querySelector(".vid-nav").style.display = videos.length > 1 ? "" : "none";
-  card.querySelector(".vid-tabs").innerHTML = videos.map((x, i) =>
-    `<button class="vid-tab${i === idx ? " active" : ""}" data-vtab="${i}">${x.kind === "anime" ? "Аниме" : "YouTube"}</button>`).join("");
-  const guide = `<a class="btn ghost" href="https://naminori.fun/apps/extension" target="_blank" rel="noopener">Как настроить майнинг ↗</a>`;
-  card.querySelector("[data-actions]").innerHTML = v.kind === "youtube"
-    ? `<a class="btn primary" href="${esc(v.url)}" target="_blank" rel="noopener">Смотреть на YouTube ↗</a>${guide}`
-    : `<a class="btn primary" href="${esc(v.url)}" target="_blank" rel="noopener">Смотреть ↗</a>` +
-      (v.subs ? `<a class="btn ghost" href="${esc(v.subs)}" target="_blank" rel="noopener">Субтитры .ass ↗</a>` : "") + guide;
-}
 
 function renderMaterial(wi) {
   const card = document.querySelector(`.mat-card[data-mweek="${wi}"]`);
@@ -563,19 +506,6 @@ document.addEventListener("click", e => {
       car.dataset.idx = ((+car.dataset.idx || 0) + +e.target.closest(".cd-arrow").dataset.dir + n) % n;
     } else return;
     mountCarousel(car);
-    return;
-  }
-  const tab = e.target.closest("[data-vtab]");
-  const arrow = e.target.closest("[data-vprev],[data-vnext]");
-  if (tab || arrow) {
-    const card = (tab || arrow).closest(".mine-card");
-    const wi = Number(card.dataset.vweek);
-    const videos = plan.weeks[wi]?.videos || [];
-    if (!videos.length) return;
-    if (tab) vidIdx[wi] = Number(tab.dataset.vtab);
-    else if (arrow.matches("[data-vnext]")) vidIdx[wi] = ((vidIdx[wi] || 0) + 1) % videos.length;
-    else vidIdx[wi] = ((vidIdx[wi] || 0) - 1 + videos.length) % videos.length;
-    renderSlide(wi);
     return;
   }
   const matDot = e.target.closest(".mat-dot");
@@ -629,10 +559,8 @@ function renderWeeks() {
     $("#plans-hint").textContent = `${plan.weeks.length} ${plural(plan.weeks.length, ["неделя", "недели", "недель"])} · ${total} ${plural(total, ["день", "дня", "дней"])} · полоса картинки = фон кнопки недели`;
     $("#plans-heading").textContent = plan.name ? plan.name : "План по неделям";
     root.querySelectorAll(".week").forEach(el => el.classList.toggle("closed", !allOpen));
-    vidIdx = plan.weeks.map(() => 0);
     matIdx = plan.weeks.map(() => 0);
     document.querySelectorAll(".cd-carousel").forEach(mountCarousel);
-    plan.weeks.forEach((w, wi) => { if ((w.videos || []).length) renderSlide(wi); });
     plan.weeks.forEach((w, wi) => { if ((w.materials || []).length) renderMaterial(wi); });
   }
 }
@@ -669,11 +597,6 @@ function applyDaysCount() {
 document.addEventListener("input", e => {
   const el = e.target;
   if (el.id === "plan-name") { plan.name = el.value; scheduleSave(); return; }
-  if (el.dataset.vfield) {
-    const v = plan.weeks[Number(el.dataset.week)]?.videos?.[Number(el.dataset.vi)];
-    if (v) { v[el.dataset.vfield] = el.value; scheduleSave(); }
-    return;
-  }
   if (el.dataset.mfield) {
     const m = plan.weeks[Number(el.dataset.week)]?.materials?.[Number(el.dataset.mi)];
     if (m) { m[el.dataset.mfield] = el.value; scheduleSave(); }
@@ -697,11 +620,6 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const el = e.target;
-  if (el.dataset.vfield === "kind") {
-    const v = plan.weeks[Number(el.dataset.week)]?.videos?.[Number(el.dataset.vi)];
-    if (v) { v.kind = el.value; saveState(); renderWeeks(); }
-    return;
-  }
   if (el.dataset.mfield === "kind") {
     const m = plan.weeks[Number(el.dataset.week)]?.materials?.[Number(el.dataset.mi)];
     if (m) { m.kind = el.value; saveState(); renderWeeks(); }
@@ -724,8 +642,6 @@ document.addEventListener("click", e => {
   switch (act) {
     case "task-add":    week.days[di].tasks.push({ text: "", url: "" }); break;
     case "task-del":    week.days[di].tasks.splice(Number(btn.dataset.task), 1); break;
-    case "video-add":   week.videos.push({ kind: "youtube", title: "", url: "", subs: "", why: "" }); break;
-    case "video-del":   week.videos.splice(Number(btn.dataset.vi), 1); break;
     case "mat-add":     week.materials.push({ kind: "link", title: "", url: "" }); break;
     case "mat-del":     week.materials.splice(Number(btn.dataset.mi), 1); break;
     case "day-add":     week.days.push(makeDay()); break;

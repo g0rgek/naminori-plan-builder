@@ -255,15 +255,13 @@ WEEKS = [
 ]
 
 def build_week(w):
-    videos = []
+    materials = []
     for v in w.get("videos", []):
         if v["kind"] == "youtube":
-            videos.append({"kind": "youtube", "title": v["title"],
-                           "url": f"https://www.youtube.com/watch?v={v['id']}",
-                           "subs": "", "why": v.get("why", ""), "channel": v.get("channel", "")})
+            url = f"https://www.youtube.com/watch?v={v['id']}"
         else:
-            videos.append({"kind": "anime", "title": v["title"], "url": v["url"],
-                           "subs": v.get("subs", ""), "why": v.get("why", ""), "channel": ""})
+            url = v["url"]
+        materials.append({"kind": "video", "title": v["title"], "url": url})
     study_days = len(w["days"]) - 1
     kchars = w["kanji"].split(" ")
     per_day = len(kchars) // study_days
@@ -303,7 +301,7 @@ def build_week(w):
         kind = "final" if day.get("final") else ("review" if day.get("review") and not day.get("g") else "study")
         days.append({"kind": kind, "title": "", "tasks": tasks})
     return {"theme": w["theme"], "vocab": w["vocab"], "kanji": w["kanji"],
-            "videos": videos, "days": days}
+            "materials": materials, "days": days}
 
 plan = {"name": "JLPT N5 за 2 месяца", "weeks": [build_week(w) for w in WEEKS]}
 
@@ -313,7 +311,7 @@ for i in range(1, 9):
         strips.append("data:image/jpeg;base64," + base64.b64encode(f.read()).decode("ascii"))
 
 payload = {
-    "app": "naminori-plans-builder", "version": 2,
+    "app": "naminori-plans-builder", "version": 3,
     "plan": plan, "strips": strips,
     "imageName": "hokusai.jpg (нарезка демо)", "source": "",
     "migratedFrom": "naminori-plans-demo",
