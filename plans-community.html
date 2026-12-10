@@ -209,7 +209,7 @@ function renderList() {
     : `<div class="plan-empty">Планов пока нет — нажмите <b>«＋ Новый план»</b>, чтобы собрать свой, или <b>«Импорт из JSON»</b>.</div>`;
 }
 
-$("#new-btn").onclick = () => { location.href = "plans.html?v=2"; };
+$("#new-btn").onclick = () => { location.href = "plans.html?new=1&v=2"; };
 
 $("#import-btn").onclick = () => $("#import-input").click();
 $("#import-input").addEventListener("change", async e => {

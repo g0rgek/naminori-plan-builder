@@ -34,6 +34,19 @@ const emptyPlan = () => ({
   name: "",
   weeks: Array.from({ length: 8 }, () => makeWeek()),
 });
+/* «＋ Новый план»: одна неделя с тестовыми данными, без картинок-полос */
+const makeFreshPlan = () => {
+  const w = makeWeek(3);
+  w.theme = "Тестовая неделя";
+  w.vocab = "тест";
+  w.kanji = "一 人";
+  w.days[0].tasks = [{ kind: "grammar", text: "〜です", note: "быть / является", url: "https://naminori.fun/grammar/desu" }];
+  w.days[1].kind = "review";
+  w.days[1].tasks = [{ kind: "review", text: "Повторить слова и кандзи недели" }];
+  w.days[2].kind = "final";
+  w.days[2].tasks = [{ kind: "final", text: "Мини-проверка: 5 слов, 2 кандзи" }];
+  return { name: "Новый план", weeks: [w] };
+};
 
 /* ---------------- utils ---------------- */
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/<</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -91,9 +104,12 @@ const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(sav
 
 function loadState() {
   const seed = seedPayload();
-  const wantSeed = new URLSearchParams(location.search).get("plan") === "seed";
+  const params = new URLSearchParams(location.search);
+  const wantSeed = params.get("plan") === "seed";
+  const wantNew = params.get("new") === "1";
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch { raw = null; }
+  if (wantNew) { plan = makeFreshPlan(); strips = []; imageName = ""; sourceData = ""; return; }
   if (wantSeed && seed) { cloneSeed(seed); seededNow = true; return; }
   if (raw && raw.plan && Array.isArray(raw.plan.weeks) && raw.plan.weeks.length && !isFiller(raw.plan)) {
     // старый seed-план (version 1) заменяем свежим — в нём ещё нет kind/videos
