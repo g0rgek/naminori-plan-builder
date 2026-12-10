@@ -504,13 +504,26 @@ document.addEventListener("click", e => {
 });
 
 /* ---------------- render ---------------- */
+/* в просмотре страница выглядит «как её видят все»: без панели конструктора и лида;
+   сверху — скруглённая кнопка «Редактировать» (в редакторе — «Просмотр») */
+function applyModeUi() {
+  const view = mode === "view";
+  const btn = $("#mode-btn");
+  btn.textContent = view ? "Редактировать" : "Просмотр";
+  btn.classList.toggle("primary", view);
+  btn.classList.toggle("ghost", !view);
+  $("#controls").hidden = view;
+  document.querySelector(".lead").hidden = view;
+  $("#save-badge").textContent = view ? "Просмотр" : "Конструктор";
+}
+
 function renderWeeks() {
   const root = $("#weeks");
   if (mode === "edit") {
     root.innerHTML = plan.weeks.map((w, wi) => weekEditorHtml(wi, w)).join("");
     $("#toggle-all").hidden = true;
     $("#add-week-btn").hidden = false;
-    $("#plans-hint").textContent = "Редактор: тема недели, дни и задания. Кнопка «Режим: Просмотр» покажет план глазами ученика.";
+    $("#plans-hint").textContent = "Редактор: тема недели, дни и задания. Кнопка «Просмотр» сверху покажет план глазами ученика.";
     $("#plans-heading").textContent = plan.name ? plan.name : "Недели плана";
   } else {
     let dayNum = 0;
@@ -531,7 +544,7 @@ function renderWeeks() {
   }
 }
 
-function renderAll() { renderControls(); renderWeeks(); }
+function renderAll() { applyModeUi(); renderControls(); renderWeeks(); }
 
 /* ---------------- state mutations ---------------- */
 function move(arr, i, dir) {
@@ -651,8 +664,7 @@ $("#add-week-btn").onclick = () => {
 
 $("#mode-btn").onclick = () => {
   mode = mode === "edit" ? "view" : "edit";
-  $("#mode-btn").textContent = mode === "edit" ? "Режим: Просмотр" : "Режим: Редактор";
-  renderWeeks();
+  renderAll();
 };
 
 /* картинка */
@@ -717,6 +729,5 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !helpOverl
 /* ---------------- start ---------------- */
 loadState();
 if (seededNow) mode = "view";      // готовый план — сразу «глазами ученика»
-$("#mode-btn").textContent = mode === "edit" ? "Режим: Просмотр" : "Режим: Редактор";
 renderAll();
 saveState();

@@ -87,12 +87,13 @@
   <div class="app-bar-in">
     <h1 class="page-title">Планы обучения <span class="jp">勉強計画</span></h1>
     <span class="badge" id="save-badge">Конструктор</span>
-    <label class="top-search" title="Заглушка поиска">
+    <label class="top-search" title="Поиск">
       <svg class="ic" aria-hidden="true" style="width:18px;height:18px"><use href="#i-search"/></svg>
       <input type="search" placeholder="Слово, грамматика, колода" disabled>
       <kbd>Ctrl K</kbd>
     </label>
     <div class="top-actions">
+      <button class="btn primary" id="mode-btn">Редактировать</button>
       <button class="icon-round" disabled title="Уведомления"><svg class="ic" aria-hidden="true" style="width:20px;height:20px"><use href="#i-bell"/></svg></button>
       <button class="icon-round" disabled title="Тема"><svg class="ic" aria-hidden="true" style="width:20px;height:20px"><use href="#i-moon"/></svg></button>
       <span class="avatar" title="Oliver Swanick">OS</span>
@@ -114,7 +115,6 @@
       </div>
       <div class="spacer"></div>
       <button class="btn ghost" id="help-btn">Как пользоваться</button>
-      <button class="btn" id="mode-btn">Режим: Просмотр</button>
     </div>
 
     <div class="row">
@@ -202,6 +202,6 @@
 </div>
 
 <script src="seed-plan.js?v=2"></script>
-<script src="plans.js?v=4"></script>
+<script src="plans.js?v=5"></script>
 </body>
 </html>
