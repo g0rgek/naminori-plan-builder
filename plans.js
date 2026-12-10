@@ -504,7 +504,6 @@ function materialsCardHtml(wi, week) {
         <p data-note></p>
         <div class="anime-tip" data-tip></div>
         <div class="mine-actions" data-actions></div>
-        <div class="mat-dots">${materials.map(() => `<i class="mat-dot"></i>`).join("")}</div>
       </div>
     </section>`;
 }
@@ -585,7 +584,6 @@ function renderMaterial(wi) {
     : "";
   card.querySelector("[data-actions]").innerHTML =
     `<a class="btn primary" href="${esc(m.url || "#")}" target="_blank" rel="noopener">${primary}</a>${subsBtn}${guide}`;
-  card.querySelectorAll(".mat-dot").forEach((d, i) => d.classList.toggle("on", i === idx));
 }
 
 document.addEventListener("click", e => {
@@ -600,15 +598,14 @@ document.addEventListener("click", e => {
     mountCarousel(car);
     return;
   }
-  const matDot = e.target.closest(".mat-dot,[data-mdot]");
+  const matTab = e.target.closest("[data-mdot]");
   const matArrow = e.target.closest("[data-mprev],[data-mnext]");
-  if (matDot || matArrow) {
-    const card = (matDot || matArrow).closest(".mat-card");
+  if (matTab || matArrow) {
+    const card = (matTab || matArrow).closest(".mat-card");
     const wi = Number(card.dataset.mweek);
     const materials = plan.weeks[wi]?.materials || [];
     if (!materials.length) return;
-    if (matDot && matDot.hasAttribute("data-mdot")) matIdx[wi] = Number(matDot.dataset.mdot);
-    else if (matDot) matIdx[wi] = [...card.querySelectorAll(".mat-dot")].indexOf(matDot);
+    if (matTab) matIdx[wi] = Number(matTab.dataset.mdot);
     else if (matArrow.matches("[data-mnext]")) matIdx[wi] = ((matIdx[wi] || 0) + 1) % materials.length;
     else matIdx[wi] = ((matIdx[wi] || 0) - 1 + materials.length) % materials.length;
     renderMaterial(wi);

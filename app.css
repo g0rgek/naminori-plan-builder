@@ -495,10 +495,6 @@ a.g-item:hover{border-color:var(--accent)}
   font-size:17px;line-height:1;display:grid;place-items:center;transition:.15s;
 }
 .vid-arrow:hover{border-color:var(--accent);color:var(--accent)}
-/* белые точки-индикаторы по центру снизу карточки */
-.mat-dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
-.mat-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28);cursor:pointer;transition:.15s}
-.mat-dot.on{background:#fff}
 @media (max-width:700px){
   .mine-card{grid-template-columns:1fr}
   .mine-cover{min-height:96px}
