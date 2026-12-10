@@ -615,6 +615,8 @@ button.crumb:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line-s
 .task-line .row-main b{font-size:13px}
 .kind-chip.accent{color:var(--accent)}
 .kind-chip.orange{color:var(--orange)}
+/* тип дня — фиксированная ширина: заголовок «День N» у всех строк на одной вертикали */
+.list-row .kind-chip{min-width:104px;display:inline-flex;align-items:center;justify-content:center}
 .mat-box{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,var(--tile));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line-subtle))}
 .modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 
