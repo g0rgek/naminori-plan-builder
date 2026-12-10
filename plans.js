@@ -516,7 +516,7 @@ function renderMaterial(wi) {
   tip.innerHTML = !isVideo ? "" : subs
     ? `🔤 <b>Субтитры:</b> ${esc(subs)}`
     : isYt
-      ? `🔤 <b>Субтитры:</b> ничего настраивать не нужно — японские субтитры включаются в настройках расширения Naminori.`
+      ? `🔤 <b>Субтитры:</b> включаются в настройках расширения Naminori.`
       : `🔤 <b>Субтитры:</b> не указаны`;
   tip.style.display = isVideo ? "" : "none";
   const primary = m.kind === "video" ? (isYt ? "Смотреть на YouTube ↗" : "Смотреть ↗") : "Открыть ↗";
