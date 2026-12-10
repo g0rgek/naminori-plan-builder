@@ -362,8 +362,6 @@ function weeksListHtml() {
       </button>
       ${(w.materials || []).length ? `<span class="chip">🧭 ${(w.materials || []).length}</span>` : ""}
       <button class="btn small ghost" data-act="week-edit" data-week="${wi}">✎ Редактировать</button>
-      <button class="icon-btn" data-act="week-up" data-week="${wi}" title="Неделя выше">↑</button>
-      <button class="icon-btn" data-act="week-down" data-week="${wi}" title="Неделя ниже">↓</button>
       <button class="icon-btn" data-act="week-del" data-week="${wi}" title="Удалить неделю">✕</button>
     </div>`).join("");
   return crumbsHtml() + `<div class="list-table">${rows}</div>
@@ -391,8 +389,6 @@ function daysListHtml(wi) {
         <span class="note">${tasks.length} ${plural(tasks.length, ["задание", "задания", "заданий"])}${kjChars ? ` · ${kjChars} кандзи` : ""}${hasGroup ? " · группа материалов" : ""}</span>
       </button>
       <button class="btn small ghost" data-act="day-edit" data-week="${wi}" data-day="${di}">✎ Редактировать</button>
-      <button class="icon-btn" data-act="day-up" data-week="${wi}" data-day="${di}" title="Выше">↑</button>
-      <button class="icon-btn" data-act="day-down" data-week="${wi}" data-day="${di}" title="Ниже">↓</button>
       <button class="icon-btn" data-act="day-del" data-week="${wi}" data-day="${di}" title="Удалить день">✕</button>
     </div>`;
   }).join("");
