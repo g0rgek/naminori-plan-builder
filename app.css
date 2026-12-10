@@ -322,6 +322,10 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
 /* неделя целиком — серая подложка: начинается с верха кнопки и уходит под весь контент.
    gap убран: отступ кнопки↔контента живёт в padding .week-days и схлопывается вместе с анимацией */
 .week{display:flex;flex-direction:column;gap:0;background:#232b3a;border:1px solid #2f3949;border-radius:var(--r-card-group)}
+/* недели появляются по одной, сверху вниз — мягкий вход вместо «проступания» всех сразу */
+@keyframes weekIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.week{animation:weekIn .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--i,0)*80ms)}
+@media (prefers-reduced-motion:reduce){.week{animation:none}}
 .week-head-btn{
   position:relative;z-index:1;
   width:100%;text-align:left;display:flex;align-items:center;gap:16px;

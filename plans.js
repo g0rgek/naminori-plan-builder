@@ -753,13 +753,11 @@ function materialsCardHtml(wi, week) {
 }
 
 function weekPreviewHtml(wi, week, startDay) {
-  /* одинарные кавычки внутри url(): строка встаёт в style="…" с двойными кавычками */
-  const strip = strips[wi] ? `url('${strips[wi]}')` : "none";
   const materials = week.materials || [];
   const days = week.days.map((d, di) => dayPreviewHtml(startDay + di, d)).join("");
   const tasks = weekTasks(week);
   const kj = kanjiCount(week);
-  return `<section class="week${allOpen ? "" : " closed"}" data-week="${wi}" style="--week-img:${strip}">
+  return `<section class="week${allOpen ? "" : " closed"}" data-week="${wi}" style="--i:${wi}">
     <button class="week-head-btn" data-toggle="${wi}">
       <span class="week-num">Неделя ${wi + 1}</span>
       <span class="week-title">
@@ -900,6 +898,13 @@ function renderWeeks() {
     matIdx = plan.weeks.map(() => 0);
     document.querySelectorAll(".cd-carousel").forEach(mountCarousel);
     plan.weeks.forEach((w, wi) => { if ((w.materials || []).length) renderMaterial(wi); });
+    /* кнопки недель рисуются сразу, фоны-полосы накатываются в фоне — после первой отрисовки */
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      plan.weeks.forEach((w, wi) => {
+        const el = root.querySelector(`.week[data-week="${wi}"]`);
+        if (el && strips[wi]) el.style.setProperty("--week-img", `url('${strips[wi]}')`);
+      });
+    }));
   }
 }
 
