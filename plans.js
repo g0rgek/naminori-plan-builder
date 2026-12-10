@@ -287,12 +287,15 @@ function closeTopModal() {
 function refreshModals() { modalStack.forEach(m => m.render && m.render()); }
 
 /* ---------- окна: неделя / материал / день / задание ---------- */
-function openWeekModal(wi) {
-  const m = openModal("Конструктор · неделя " + (wi + 1), "Редактирование недели");
+function openWeekModal(wi, mode) {
+  const materialsOnly = mode === "materials";
+  const m = openModal("Конструктор · неделя " + (wi + 1),
+    materialsOnly ? "Редактирование материалов" : "Редактирование недели");
   m.render = () => {
     const w = plan.weeks[wi];
     if (!w) return closeTopModal();
-    m.el.querySelector(".modal-body").innerHTML = weekFormHtml(wi, w);
+    m.el.querySelector(".modal-body").innerHTML =
+      materialsOnly ? materialsFormHtml(wi, w) : weekFormHtml(wi, w);
   };
   m.render();
 }
@@ -399,7 +402,7 @@ function daysListHtml(wi) {
   return crumbsHtml() + `<div class="list-table">${rows}</div>
     <div class="row" style="display:flex;gap:8px;margin-top:10px">
       ${dayAddBtn}
-      <button class="btn small ghost" data-act="week-edit" data-week="${wi}">🧭 Материалы недели</button>
+      <button class="btn small ghost" data-act="week-mats" data-week="${wi}">🧭 Материалы недели</button>
     </div>`;
 }
 
@@ -485,21 +488,10 @@ function dayFormHtml(wi, di, day) {
 
 const MAT_KIND = { video: "Видео", image: "Картинка", podcast: "Подкаст", link: "Ссылка" };
 
-/* форма недели (в модалке): поля + список материалов + переход к дням */
-function weekFormHtml(wi, w) {
+/* блок «Материалы недели» — общий для обоих режимов модалки недели */
+function matBoxHtml(wi, w) {
   const materials = w.materials || [];
   return `
-    <div class="grid">
-      <label>Тема недели
-        <input type="text" data-week="${wi}" data-field="theme" value="${esc(w.theme)}" placeholder="Например: Ядро предложения">
-      </label>
-      <label>Словарная тема
-        <input type="text" data-week="${wi}" data-field="vocab" value="${esc(w.vocab)}" placeholder="Например: знакомство, семья">
-      </label>
-      <label style="grid-column:1/-1">Кандзи недели (через пробел)
-        <input type="text" class="jp" data-week="${wi}" data-field="kanji" value="${esc(w.kanji)}" placeholder="一 人 二 十 日 月 …">
-      </label>
-    </div>
     <div class="mat-box">
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <span class="chip day-chip">🧭 Материалы недели</span>
@@ -520,7 +512,30 @@ function weekFormHtml(wi, w) {
           <button class="icon-btn" data-act="mat-del" data-week="${wi}" data-mi="${mi}" title="Удалить материал">✕</button>
         </div>`;
       }).join("")}
+    </div>`;
+}
+
+/* режим «только материалы» — открывается из «🧭 Материалы недели» на уровне дней */
+function materialsFormHtml(wi, w) {
+  return matBoxHtml(wi, w) + `
+    <div class="modal-foot"><button class="btn small primary" data-modal-close>Готово</button></div>`;
+}
+
+/* форма недели (в модалке): поля + список материалов + переход к дням */
+function weekFormHtml(wi, w) {
+  return `
+    <div class="grid">
+      <label>Тема недели
+        <input type="text" data-week="${wi}" data-field="theme" value="${esc(w.theme)}" placeholder="Например: Ядро предложения">
+      </label>
+      <label>Словарная тема
+        <input type="text" data-week="${wi}" data-field="vocab" value="${esc(w.vocab)}" placeholder="Например: знакомство, семья">
+      </label>
+      <label style="grid-column:1/-1">Кандзи недели (через пробел)
+        <input type="text" class="jp" data-week="${wi}" data-field="kanji" value="${esc(w.kanji)}" placeholder="一 人 二 十 日 月 …">
+      </label>
     </div>
+    ${matBoxHtml(wi, w)}
     <div class="modal-foot">
       <button class="btn small ghost" data-modal-close>Готово</button>
       <button class="btn small primary" data-act="week-days" data-week="${wi}">Дни недели →</button>
@@ -976,7 +991,8 @@ document.addEventListener("click", e => {
     /* навигация и открытие окон */
     case "crumb-weeks": nav.wi = null; renderWeeks(); return;
     case "week-days":   closeAllModals(); nav.wi = wi; renderWeeks(); return;
-    case "week-edit":   openWeekModal(wi); return;
+    case "week-edit":   openWeekModal(wi, "week"); return;
+    case "week-mats":   openWeekModal(wi, "materials"); return;
     case "day-edit":    openDayModal(wi, di); return;
     case "mat-edit":    openMatModal(wi, mi); return;
     case "task-edit":   openTaskModal(wi, di, ti); return;

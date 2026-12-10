@@ -364,14 +364,11 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
   padding:16px 18px;display:flex;flex-direction:column;gap:12px;
   background:#232b3a;border:1px solid #2f3949;border-radius:var(--r-card-group);
 }
-.editor-week .week-days{
-  background:transparent;border:none;border-radius:0;
-  padding:0;margin:0;
-}
-.editor-week .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media (max-width:760px){.editor-week .grid{grid-template-columns:1fr}}
-.editor-week .grid label{font-size:12px;font-weight:700;color:var(--text-3);display:flex;flex-direction:column;gap:5px}
-.editor-week .week-tools{display:flex;gap:8px;flex-wrap:wrap}
+/* формы в модалках редактирования — аккуратная сетка и подписи полей */
+.modal .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.modal .grid{grid-template-columns:1fr}}
+.modal .grid label{font-size:12px;font-weight:700;color:var(--text-3);display:flex;flex-direction:column;gap:5px}
+.modal .grid label input,.modal .grid label select{width:100%}
 /* заголовок дня в редакторе — заметнее серой подложки */
 .day-chip{font-size:14px;font-weight:800;color:var(--text-1)}
 
