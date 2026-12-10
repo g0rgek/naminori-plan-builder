@@ -934,10 +934,12 @@ function applyDaysCount() {
 /* поля: обновляем состояние без перерисовки (иначе теряется фокус) */
 document.addEventListener("input", e => {
   const el = e.target;
-  if (el.id === "plan-name") { plan.name = el.value; scheduleSave(); return; }
+  /* список за модалкой обновляется на лету — фокус остаётся в поле модалки */
+  const refreshList = () => { if (mode === "edit") renderWeeks(); };
+  if (el.id === "plan-name") { plan.name = el.value; scheduleSave(); refreshList(); return; }
   if (el.dataset.mfield) {
     const m = plan.weeks[Number(el.dataset.week)]?.materials?.[Number(el.dataset.mi)];
-    if (m) { m[el.dataset.mfield] = el.value; scheduleSave(); }
+    if (m) { m[el.dataset.mfield] = el.value; scheduleSave(); refreshList(); }
     return;
   }
   const f = el.dataset.field;
@@ -960,6 +962,7 @@ document.addEventListener("input", e => {
     } else day[f] = el.value;
   } else week[f] = el.value;
   scheduleSave();
+  refreshList();
 });
 document.addEventListener("change", e => {
   const el = e.target;
