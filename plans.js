@@ -424,7 +424,7 @@ function dayFormHtml(wi, di, day) {
     const rows = grp.items.map(([t, ti]) => taskLineHtml(wi, di, ti, t)).join("");
     return grp.g ? `
       <div class="task-group">
-        <div class="col-head sub">Группа · ${grp.items.length} ${plural(grp.items.length, ["материал", "материала", "материалов"])} → карусель в просмотре
+        <div class="col-head sub">Группа · ${grp.items.length} ${plural(grp.items.length, ["материал", "материала", "материалов"])}
           <button class="icon-btn" data-act="group-del" data-group="${grp.g}" data-week="${wi}" data-day="${di}" title="Расформировать группу">✕</button></div>
         ${rows}
         ${addBtn("link", "＋ материал в группу", grp.g)}
