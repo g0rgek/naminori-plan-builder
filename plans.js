@@ -349,7 +349,7 @@ function materialsEditorHtml(wi, week) {
   const materials = week.materials || [];
   return `<div class="videos-box">
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <span class="chip">🧭 Материалы недели</span>
+      <span class="chip day-chip">🧭 Материалы недели</span>
       <span class="note">${materials.length} ${plural(materials.length, ["материал", "материала", "материалов"])}</span>
       <span style="flex:1"></span>
       <button class="btn small ghost" data-act="mat-add" data-week="${wi}">＋ материал</button>
