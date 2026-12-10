@@ -551,6 +551,8 @@ a.g-item:hover{border-color:var(--accent)}
   display:flex;align-items:center;justify-content:center;
 }
 .overlay[hidden]{display:none}
+/* пока открыто окно — скролл только внутри него, страница стоит */
+html.modal-open{overflow:hidden}
 .modal{
   width:min(680px,100%);max-height:min(88vh,780px);overflow:auto;
   background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);

@@ -248,6 +248,17 @@ const kindLabel = k => TASK_LABEL[k] || "материал";
 const modalStack = [];
 let modalZ = 100;
 
+/* пока открыта модалка — скролится только её тело, задняя страница стоит на месте */
+function lockScroll(on) {
+  if (on) {
+    document.body.dataset.scrollY = String(window.scrollY);
+    document.documentElement.classList.add("modal-open");
+  } else {
+    document.documentElement.classList.remove("modal-open");
+    window.scrollTo(0, Number(document.body.dataset.scrollY) || 0);
+  }
+}
+
 function openModal(kicker, title, opts) {
   const ov = document.createElement("div");
   ov.className = "overlay";
@@ -266,9 +277,13 @@ function openModal(kicker, title, opts) {
     if (e.target === ov || e.target.closest("[data-modal-close]")) closeTopModal();
   });
   modalStack.push(entry);
+  lockScroll(true);
   return entry;
 }
-function closeTopModal() { modalStack.pop()?.el.remove(); }
+function closeTopModal() {
+  modalStack.pop()?.el.remove();
+  if (!modalStack.length) lockScroll(false);
+}
 function refreshModals() { modalStack.forEach(m => m.render && m.render()); }
 
 /* ---------- окна: неделя / материал / день / задание ---------- */
@@ -1141,8 +1156,8 @@ $("#reset-btn").onclick = () => {
 
 /* помощь */
 const helpOverlay = $("#help");
-const openHelp = () => { helpOverlay.hidden = false; };
-const closeHelp = () => { helpOverlay.hidden = true; };
+const openHelp = () => { helpOverlay.hidden = false; lockScroll(true); };
+const closeHelp = () => { helpOverlay.hidden = true; if (!modalStack.length) lockScroll(false); };
 $("#help-btn").onclick = openHelp;
 $("#help-close").onclick = closeHelp;
 $("#help-done").onclick = closeHelp;
@@ -1150,8 +1165,8 @@ helpOverlay.addEventListener("click", e => { if (e.target === helpOverlay) close
 
 /* инструкция майнинга — окно с блюром заднего плана */
 const miningOverlay = $("#mining");
-const openMining = () => { miningOverlay.hidden = false; };
-const closeMining = () => { miningOverlay.hidden = true; };
+const openMining = () => { miningOverlay.hidden = false; lockScroll(true); };
+const closeMining = () => { miningOverlay.hidden = true; if (!modalStack.length) lockScroll(false); };
 $("#mining-close").onclick = closeMining;
 $("#mining-done").onclick = closeMining;
 miningOverlay.addEventListener("click", e => { if (e.target === miningOverlay) closeMining(); });
