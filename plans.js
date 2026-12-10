@@ -332,9 +332,12 @@ function openTaskModal(wi, di, ti) {
 
 /* ---------- компактные строки задач в списках ---------- */
 function taskLineHtml(wi, di, ti, t) {
-  const inGroup = (t.group || "").trim() ? " · в группе" : "";
+  /* материалы «из интернета» — без чипов источника: только название и ссылка */
+  const k = t.kind || "";
+  const webLike = k === "cd" || k === "tk" || k === "link" || k === "web";
+  const chip = webLike ? "" : `<span class="chip kind-chip">${kindLabel(k)}</span>`;
   return `<div class="task-line">
-    <span class="chip kind-chip">${kindLabel(t.kind)}${inGroup}</span>
+    ${chip}
     <button class="row-main" data-act="task-edit" data-week="${wi}" data-day="${di}" data-task="${ti}">
       <b>${esc(t.text || t.url || "пусто — нажмите ✎")}</b>
       ${t.url && t.text ? `<span class="note">${esc(t.url)}</span>` : ""}
