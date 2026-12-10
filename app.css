@@ -601,6 +601,8 @@ button.crumb:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line-s
 .list-row.dragging{opacity:.45}
 .list-row.drag-over{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .list-row .btn.small{height:32px}
+/* пара действий строки — всегда вместе, прижата вправо */
+.list-row .row-actions{display:flex;gap:8px;align-items:center;margin-left:auto}
 /* описание конструктора + «Как пользоваться» справа сверху */
 .lead-row{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
 .lead-row .lead{flex:1;min-width:240px;margin:0}
@@ -661,11 +663,11 @@ footer{
   /* материалы недели: обложка сверху, текст под ней, кнопки в столбик на всю ширину */
   .mine-card{grid-template-columns:1fr}
   .mine-actions .btn{flex:1 1 100%}
-  /* списки конструктора: заголовок сверху, кнопки — одной линией под ним */
+  /* списки конструктора: заголовок сверху, пара действий — одной линией под ним */
   .list-row{gap:8px}
   .list-row .row-main{min-width:0;flex-basis:100%;order:1}
-  .list-row .btn.small{flex:1 1 auto}
-  .list-row .icon-btn{margin-left:auto}
+  .list-row .row-actions{flex:1 1 auto;justify-content:flex-end}
+  .list-row .row-actions .btn.small{flex:1 1 auto}
   /* шапка: переносится на две строки, ничего не наезжает */
   .app-bar{height:auto;min-height:56px;padding-top:8px;padding-bottom:8px}
   .app-bar-in{flex-wrap:wrap;row-gap:8px}

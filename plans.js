@@ -364,8 +364,10 @@ function weeksListHtml() {
         <span class="note">${w.days.length} ${plural(w.days.length, ["день", "дня", "дней"])} · ${weekTasks(w)} ${plural(weekTasks(w), ["задание", "задания", "заданий"])} · ${kanjiCount(w)} кандзи${w.vocab ? " · 📚 " + esc(w.vocab) : ""}</span>
       </button>
       ${(w.materials || []).length ? `<span class="chip">🧭 ${(w.materials || []).length}</span>` : ""}
-      <button class="btn small ghost" data-act="week-edit" data-week="${wi}">✎ Редактировать</button>
-      <button class="icon-btn" data-act="week-del" data-week="${wi}" title="Удалить неделю">✕</button>
+      <span class="row-actions">
+        <button class="btn small ghost" data-act="week-edit" data-week="${wi}">✎ Редактировать</button>
+        <button class="icon-btn" data-act="week-del" data-week="${wi}" title="Удалить неделю">✕</button>
+      </span>
     </div>`).join("");
   return crumbsHtml() + `<div class="list-table">${rows}</div>
     <div class="row" style="display:flex;gap:8px;margin-top:10px">
@@ -391,8 +393,10 @@ function daysListHtml(wi) {
         <b>${esc(d.title) || "День " + (di + 1)}</b>
         <span class="note">${tasks.length} ${plural(tasks.length, ["задание", "задания", "заданий"])}${kjChars ? ` · ${kjChars} кандзи` : ""}${hasGroup ? " · группа материалов" : ""}</span>
       </button>
-      <button class="btn small ghost" data-act="day-edit" data-week="${wi}" data-day="${di}">✎ Редактировать</button>
-      <button class="icon-btn" data-act="day-del" data-week="${wi}" data-day="${di}" title="Удалить день">✕</button>
+      <span class="row-actions">
+        <button class="btn small ghost" data-act="day-edit" data-week="${wi}" data-day="${di}">✎ Редактировать</button>
+        <button class="icon-btn" data-act="day-del" data-week="${wi}" data-day="${di}" title="Удалить день">✕</button>
+      </span>
     </div>`;
   }).join("");
   /* стандартная неделя — 7 дней: кнопка «＋ день» только пока дней меньше */
