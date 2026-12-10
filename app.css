@@ -223,7 +223,6 @@ a.plan-row:hover{border-color:var(--accent);transform:translateY(-2px)}
 .tiles .deck .ic{width:18px;height:18px}
 .tiles .row-title{font-size:14px}
 .tiles .row-sub{font-size:12px}
-.tiles .stub-tag{font-size:10px}
 .tiles .chev .ic{width:16px;height:16px}
 .nm-row{
   display:flex;align-items:center;gap:12px;min-height:74px;padding:0 14px;
@@ -251,9 +250,6 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
 .nm-row.feature{border-color:color-mix(in srgb,var(--orange) 45%,transparent)}
 .nm-row.feature:hover{border-color:var(--orange)}
 .nm-row.stub{opacity:.75}
-.nm-row.stub .stub-tag{
-  font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);
-}
 
 /* ---------- кнопки (nm-btn) ---------- */
 .btn{
