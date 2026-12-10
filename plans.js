@@ -231,18 +231,74 @@ function renderControls() {
 }
 
 /* ---------------- rendering: editor ---------------- */
-function taskRowHtml(wi, di, ti, t) {
-  return `<div class="task-row">
+const kjTilesHtml = chars =>
+  `<div class="kj-tiles">${(chars || "").split(/\s+/).filter(Boolean).map(ch =>
+    `<a class="kj jp" href="https://naminori.fun/kanji/${encodeURIComponent(ch)}" target="_blank" rel="noopener"><b>${esc(ch)}</b></a>`).join("")}</div>`;
+
+function taskRowHtml(wi, di, ti, t, placeholders) {
+  const kind = t.kind || "";
+  const wide = kind === "grammar";
+  const url = kind === "kanji"
+    ? ""
+    : `<input type="text" data-week="${wi}" data-day="${di}" data-task="${ti}" data-field="url"
+        value="${esc(t.url)}" placeholder="${placeholders?.url || "Ссылка (необязательно): https://…"}">`;
+  const note = wide
+    ? `<input type="text" data-week="${wi}" data-day="${di}" data-task="${ti}" data-field="note"
+        value="${esc(t.note)}" placeholder="${placeholders?.note || "Значение"}">`
+    : "";
+  return `<div class="task-row${wide ? " wide" : ""}">
     <input type="text" data-week="${wi}" data-day="${di}" data-task="${ti}" data-field="text"
-      value="${esc(t.text)}" placeholder="Задание дня — что делать">
-    <input type="text" data-week="${wi}" data-day="${di}" data-task="${ti}" data-field="url"
-      value="${esc(t.url)}" placeholder="Ссылка (необязательно): https://…">
+      value="${esc(t.text)}" placeholder="${placeholders?.text || "Задание дня — что делать"}">
+    ${note}${url}
     <button class="icon-btn" data-act="task-del" data-week="${wi}" data-day="${di}" data-task="${ti}" title="Удалить задание">✕</button>
   </div>`;
 }
 
 function dayEditorHtml(wi, di, day) {
-  const tasks = (day.tasks || []).map((t, ti) => taskRowHtml(wi, di, ti, t)).join("");
+  const tasks = day.tasks || [];
+  const groups = { nm: [], web: [], kj: [], notes: [] };
+  tasks.forEach((t, ti) => {
+    const k = t.kind || "";
+    if (k === "grammar" || k === "words") groups.nm.push([t, ti]);
+    else if (k === "kanji") groups.kj.push([t, ti]);
+    else if (k === "review" || k === "test" || k === "final") groups.notes.push([t, ti]);
+    else groups.web.push([t, ti]);
+  });
+  const addBtn = (kind, label) =>
+    `<button class="btn small ghost" data-act="task-add" data-kind="${kind}" data-week="${wi}" data-day="${di}">${label}</button>`;
+
+  const nmCol = `
+    <div class="col col-nm">
+      <div class="col-head">🏠 Naminori · грамматика и слова</div>
+      ${groups.nm.map(([t, ti]) => taskRowHtml(wi, di, ti, t, { text: "Форма: 〜です", note: "Значение", url: "https://naminori.fun/grammar/…" })).join("")}
+      <div class="row"><span class="spacer"></span>${addBtn("grammar", "＋ грамматика")}${addBtn("words", "＋ слова")}</div>
+    </div>`;
+  const webCol = `
+    <div class="col col-web">
+      <div class="col-head">🌐 Из интернета</div>
+      ${groups.web.map(([t, ti]) => taskRowHtml(wi, di, ti, t, { text: "Cure Dolly 1 · Основные типы предложений", url: "https://…" })).join("")}
+      <div class="row"><span class="spacer"></span>${addBtn("link", "＋ материал")}</div>
+    </div>`;
+  const kjCol = `
+    <div class="col col-kj">
+      <div class="col-head">⛩ Кандзи дня</div>
+      ${groups.kj.map(([t, ti]) => `<div class="task-edit">
+        <div class="task-row kj-row-edit">
+          <input type="text" data-week="${wi}" data-day="${di}" data-task="${ti}" data-field="text"
+            value="${esc(t.text)}" placeholder="Кандзи дня через пробел: 一 人 二">
+          <button class="icon-btn" data-act="task-del" data-week="${wi}" data-day="${di}" data-task="${ti}" title="Удалить кандзи">✕</button>
+        </div>
+        ${kjTilesHtml(t.text)}
+      </div>`).join("")}
+      <div class="row"><span class="spacer"></span>${addBtn("kanji", "＋ кандзи")}</div>
+    </div>`;
+  const notesCol = groups.notes.length ? `
+    <div class="col col-notes">
+      <div class="col-head">📝 Повторение и тест</div>
+      ${groups.notes.map(([t, ti]) => taskRowHtml(wi, di, ti, t, { text: "Повторить / тест дня" })).join("")}
+      <div class="row"><span class="spacer"></span>${addBtn("review", "＋ заметка")}</div>
+    </div>` : "";
+
   return `<div class="editor-day">
     <div class="row">
       <span class="chip day-chip">📅 День ${di + 1}</span>
@@ -256,9 +312,10 @@ function dayEditorHtml(wi, di, day) {
       <button class="icon-btn" data-act="day-down" data-week="${wi}" data-day="${di}" title="Ниже">↓</button>
       <button class="icon-btn" data-act="day-del" data-week="${wi}" data-day="${di}" title="Удалить день">✕</button>
     </div>
-    ${tasks}
+    <div class="day-cols">${nmCol}${webCol}</div>
+    ${kjCol}
+    ${notesCol}
     <div class="row">
-      <button class="btn small ghost" data-act="task-add" data-week="${wi}" data-day="${di}">＋ задание</button>
       <span class="note">${dayTasks(day).length} ${plural(dayTasks(day).length, ["задание", "задания", "заданий"])}</span>
     </div>
   </div>`;
@@ -650,6 +707,11 @@ document.addEventListener("input", e => {
       const t = day.tasks[Number(el.dataset.task)];
       if (!t) return;
       t[f] = el.value;
+      /* живая подсветка кандзи дня: плитки перерисовываются сразу */
+      if (f === "text" && t.kind === "kanji") {
+        const tiles = el.closest(".task-edit")?.querySelector(".kj-tiles");
+        if (tiles) tiles.innerHTML = kjTilesHtml(el.value);
+      }
     } else day[f] = el.value;
   } else week[f] = el.value;
   scheduleSave();
@@ -676,7 +738,16 @@ document.addEventListener("click", e => {
   const week = plan.weeks[wi];
 
   switch (act) {
-    case "task-add":    week.days[di].tasks.push({ text: "", url: "" }); break;
+    case "task-add": {
+      const kind = btn.dataset.kind || "link";
+      const t = { text: "" };
+      if (kind === "grammar") { t.kind = "grammar"; t.note = ""; t.url = ""; }
+      else if (kind === "kanji") { t.kind = "kanji"; }
+      else if (kind === "words") { t.kind = "words"; t.url = "https://naminori.fun/vocab?level=N5&new=1"; }
+      else if (kind === "review") { t.kind = "review"; }
+      else { t.kind = "link"; t.url = ""; }
+      week.days[di].tasks.push(t); break;
+    }
     case "task-del":    week.days[di].tasks.splice(Number(btn.dataset.task), 1); break;
     case "mat-add":     week.materials.push({ kind: "link", title: "", url: "", note: "" }); break;
     case "mat-del":     week.materials.splice(Number(btn.dataset.mi), 1); break;

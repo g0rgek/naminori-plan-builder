@@ -525,9 +525,20 @@ a.g-item:hover{border-color:var(--accent)}
 /* редактор дня */
 .editor-day{padding:12px 14px;background:var(--tile);border:1px solid var(--line-subtle);border-radius:var(--r-tile);display:flex;flex-direction:column;gap:10px}
 .editor-day .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.editor-day .row .spacer{flex:1}
 .editor-day .task-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
-@media (max-width:700px){.editor-day .task-row{grid-template-columns:1fr}}
+.editor-day .task-row.wide{grid-template-columns:1fr 1fr 1fr auto}
+.editor-day .task-row.kj-row-edit{grid-template-columns:1fr auto}
+@media (max-width:700px){.editor-day .task-row,.editor-day .task-row.wide{grid-template-columns:1fr}}
 .editor-day .task-row input{width:100%}
+/* две колонки материалов дня: Naminori слева, интернет справа */
+.editor-day .day-cols{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}
+@media (max-width:760px){.editor-day .day-cols{grid-template-columns:1fr}}
+.editor-day .col{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--card);border:1px solid var(--line-subtle);border-radius:12px}
+.editor-day .col-head{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.editor-day .task-edit{display:flex;flex-direction:column;gap:8px}
+.kj-tiles{display:flex;flex-wrap:wrap;gap:6px}
+.kj-tiles:empty{display:none}
 .icon-btn{
   width:36px;height:36px;border-radius:var(--r-plate);border:1px solid var(--line-strong);
   background:var(--card);color:var(--text-2);display:grid;place-items:center;font-size:14px;
