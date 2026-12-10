@@ -319,7 +319,8 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
 }
 @keyframes skel{to{background-position:-200% 0}}
 
-.week{display:flex;flex-direction:column;gap:10px}
+/* неделя целиком — серая подложка: начинается с верха кнопки и уходит под весь контент */
+.week{display:flex;flex-direction:column;gap:10px;background:#232b3a;border:1px solid #2f3949;border-radius:var(--r-card-group)}
 .week-head-btn{
   position:relative;z-index:1;
   width:100%;text-align:left;display:flex;align-items:center;gap:16px;
@@ -351,21 +352,12 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
 }
 .chev{transition:transform .2s;color:var(--text-2);padding:4px 8px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--tile) 82%,transparent);border:1px solid var(--line-subtle);backdrop-filter:blur(4px)}
 .week.closed .chev{transform:rotate(-90deg)}
-/* панель всё время уходит под кнопку недели на радиус скругления — при закрытии никуда не съезжает */
-.week-days-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease;margin-top:-18px}
-/* свёрнутая высота нулевая: компенсируем смещение снизу, чтобы зазор соседних недель оставался обычным */
-.week.closed .week-days-wrap{grid-template-rows:0fr;margin-bottom:18px}
+.week-days-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease}
+.week.closed .week-days-wrap{grid-template-rows:0fr}
 .week-days-clip{overflow:hidden;min-height:0}
-/* раскрытая неделя: заливка уходит под кнопку и продолжается в неё — верх углов прямой и спрятан под кнопкой */
-.week-days{
-  display:flex;flex-direction:column;gap:9px;
-  padding:14px;margin:0 0 6px;
-  background:#232b3a;
-  border:1px solid #2f3949;border-top:none;
-  /* верхние углы = радиус кнопки и то же смещение: кривые совпадают, границы кнопки продолжаются в границы подложки */
-  border-radius:var(--r-card-group);
-}
-/* заливка не гаснет по клику: она лежит внутри .week-days-clip и схлопывается вместе с контентом */
+/* контент недели лежит прямо на общей серой подложке — отдельной панели у него нет */
+.week-days{display:flex;flex-direction:column;gap:9px;padding:14px;margin:0}
+.week.closed{gap:0}
 
 /* редактор недели: серая подложка целиком — от строки «Неделя N» до низа, все углы скруглены */
 .editor-week{
