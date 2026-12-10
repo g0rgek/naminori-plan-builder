@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=12">
 </head>
 <body>
 
@@ -93,7 +93,6 @@
       <kbd>Ctrl K</kbd>
     </label>
     <div class="top-actions">
-      <button class="btn primary" id="mode-btn">Редактировать</button>
       <button class="icon-round" disabled title="Уведомления"><svg class="ic" aria-hidden="true" style="width:20px;height:20px"><use href="#i-bell"/></svg></button>
       <button class="icon-round" disabled title="Тема"><svg class="ic" aria-hidden="true" style="width:20px;height:20px"><use href="#i-moon"/></svg></button>
       <span class="avatar" title="Oliver Swanick">OS</span>
@@ -155,6 +154,7 @@
     <h2 id="plans-heading">Недели плана</h2>
     <span class="hint" id="plans-hint"></span>
     <button class="link-btn" id="toggle-all" hidden>развернуть все</button>
+    <button class="btn small primary" id="mode-btn">Редактировать</button>
   </div>
 
   <div id="weeks" style="display:flex;flex-direction:column;gap:18px">
@@ -202,6 +202,6 @@
 </div>
 
 <script src="seed-plan.js?v=2"></script>
-<script src="plans.js?v=5"></script>
+<script src="plans.js?v=6"></script>
 </body>
 </html>

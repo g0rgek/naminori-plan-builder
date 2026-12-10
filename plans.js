@@ -504,16 +504,18 @@ document.addEventListener("click", e => {
 });
 
 /* ---------------- render ---------------- */
-/* в просмотре страница выглядит «как её видят все»: без панели конструктора и лида;
-   сверху — скруглённая кнопка «Редактировать» (в редакторе — «Просмотр») */
+/* в просмотре — только сам план: без шапки, лида и панели конструктора.
+   Рядом с «развернуть все» — скруглённая кнопка «Редактировать»; в редакторе всё возвращается */
 function applyModeUi() {
   const view = mode === "view";
   const btn = $("#mode-btn");
   btn.textContent = view ? "Редактировать" : "Просмотр";
   btn.classList.toggle("primary", view);
   btn.classList.toggle("ghost", !view);
+  $(".app-bar").hidden = view;
   $("#controls").hidden = view;
   document.querySelector(".lead").hidden = view;
+  $("#plans-hint").hidden = view;
   $("#save-badge").textContent = view ? "Просмотр" : "Конструктор";
 }
 

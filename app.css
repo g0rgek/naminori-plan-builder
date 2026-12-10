@@ -26,6 +26,7 @@
   --sidenav-w:256px;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0; background:var(--bg); color:var(--text-1);
@@ -303,6 +304,7 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
 
 /* ---------- недели ---------- */
 .weeks-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.weeks-head .btn{align-self:center}
 .weeks-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
 .weeks-head .hint{color:var(--text-3);font-size:13px}
 .link-btn{background:none;border:none;font-size:13px;font-weight:600;color:var(--accent);padding:4px 8px}
