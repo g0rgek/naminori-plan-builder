@@ -363,7 +363,10 @@ function weeksListHtml() {
       <button class="icon-btn" data-act="week-down" data-week="${wi}" title="Неделя ниже">↓</button>
       <button class="icon-btn" data-act="week-del" data-week="${wi}" title="Удалить неделю">✕</button>
     </div>`).join("");
-  return crumbsHtml() + `<div class="list-table">${rows}</div>`;
+  return crumbsHtml() + `<div class="list-table">${rows}</div>
+    <div class="row" style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn small ghost" data-act="week-add">＋ неделя</button>
+    </div>`;
 }
 
 function daysListHtml(wi) {
@@ -858,7 +861,8 @@ function renderWeeks() {
     if (nav.wi !== null && !plan.weeks[nav.wi]) nav.wi = null;
     root.innerHTML = nav.wi === null ? weeksListHtml() : daysListHtml(nav.wi);
     $("#toggle-all").hidden = true;
-    $("#add-week-btn").hidden = false;
+    /* «＋ неделя» живёт в самом списке недель — в шапке и на уровне дней её нет */
+    $("#add-week-btn").hidden = true;
     $("#plans-hint").textContent = "Конструктор: список недель и дней, редактирование — в отдельных окнах. Кнопка «Просмотр» покажет план глазами ученика.";
     $("#plans-heading").textContent = plan.name ? plan.name : "План";
   } else {
@@ -1007,6 +1011,11 @@ document.addEventListener("click", e => {
     }
 
     /* дни и недели */
+    case "week-add": {
+      const days = Number($("#days-count").value) || DEFAULT_DAYS;
+      plan.weeks.push(makeWeek(days));
+      commit(); return;
+    }
     case "day-add":   week.days.push(makeDay()); commit(); return;
     case "day-del":   closeAllModals(); week.days.splice(di, 1); commit(); return;
     case "day-up":    closeAllModals(); move(week.days, di, -1); commit(); return;
