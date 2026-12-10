@@ -865,6 +865,7 @@ function applyModeUi() {
   btn.classList.remove("ghost");
   $(".app-bar").hidden = view;
   $("#controls").hidden = view;
+  document.querySelector(".lead-row").hidden = view;
   document.querySelector(".lead").hidden = view;
   $("#plans-hint").hidden = view;
   $("#save-badge").textContent = view ? "Просмотр" : "Конструктор";

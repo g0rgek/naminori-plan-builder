@@ -601,6 +601,10 @@ button.crumb:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line-s
 .list-row.dragging{opacity:.45}
 .list-row.drag-over{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .list-row .btn.small{height:32px}
+/* описание конструктора + «Как пользоваться» справа сверху */
+.lead-row{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.lead-row .lead{flex:1;min-width:240px;margin:0}
+.lead-row .btn{flex-shrink:0}
 .row-main{flex:1;min-width:200px;text-align:left;display:flex;flex-direction:column;gap:3px;background:none;border:none;padding:0;cursor:pointer;color:var(--text-1)}
 .row-main b{font-size:14.5px}
 .row-main .note{font-size:12.5px;color:var(--text-3)}

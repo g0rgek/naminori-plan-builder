@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="app.css?v=36">
+<link rel="stylesheet" href="app.css?v=37">
 </head>
 <body>
 
@@ -102,9 +102,12 @@
 
 <main class="page">
 
-  <p class="lead">Конструктор: выберите количество недель, настройте каждую неделю и её дни,
-    добавьте задания. Любая картинка режется на полосы — по одной на неделю — и становится
-    фоном кнопки недели, как «Большая волна» в демо.</p>
+  <div class="lead-row">
+    <p class="lead">Конструктор: выберите количество недель, настройте каждую неделю и её дни,
+      добавьте задания. Любая картинка режется на полосы — по одной на неделю — и становится
+      фоном кнопки недели, как «Большая волна» в демо.</p>
+    <button class="btn ghost" id="help-btn">Как пользоваться</button>
+  </div>
 
   <section class="controls card" id="controls">
     <div class="row">
@@ -112,8 +115,6 @@
         <label for="plan-name">Название плана</label>
         <input id="plan-name" type="text" placeholder="Например: JLPT N5 за 2 месяца" style="min-width:240px">
       </div>
-      <div class="spacer"></div>
-      <button class="btn ghost" id="help-btn">Как пользоваться</button>
     </div>
 
     <div class="row">
@@ -229,6 +230,6 @@
 </div>
 
 <script src="seed-plan.js?v=5"></script>
-<script src="plans.js?v=34"></script>
+<script src="plans.js?v=35"></script>
 </body>
 </html>
