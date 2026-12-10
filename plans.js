@@ -248,12 +248,12 @@ const kindLabel = k => TASK_LABEL[k] || "материал";
 const modalStack = [];
 let modalZ = 100;
 
-function openModal(kicker, title) {
+function openModal(kicker, title, opts) {
   const ov = document.createElement("div");
   ov.className = "overlay";
   ov.style.zIndex = String(++modalZ);
   ov.innerHTML = `
-    <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal${opts?.wide ? " wide" : ""}" role="dialog" aria-modal="true">
       <div class="modal-head">
         <div>${kicker ? `<div class="kicker">${kicker}</div>` : ""}<h3>${title}</h3></div>
         <button class="modal-close" data-modal-close aria-label="Закрыть">✕</button>
@@ -293,7 +293,7 @@ function openMatModal(wi, mi) {
 }
 
 function openDayModal(wi, di) {
-  const m = openModal("Конструктор · день " + (di + 1), "Редактирование дня");
+  const m = openModal("Конструктор · день " + (di + 1), "Редактирование дня", { wide: true });
   m.render = () => {
     const d = plan.weeks[wi]?.days?.[di];
     if (!d) return closeTopModal();

@@ -520,29 +520,22 @@ a.g-item:hover{border-color:var(--accent)}
 .day.final-day{background:color-mix(in srgb,var(--orange) 8%,var(--tile));border-color:color-mix(in srgb,var(--orange) 55%,var(--line-subtle))}
 .final-body{font-size:14px;color:var(--text-2);display:flex;flex-direction:column;gap:6px}
 
-/* редактор дня */
-.editor-day{padding:12px 14px;background:var(--tile);border:1px solid var(--line-subtle);border-radius:var(--r-tile);display:flex;flex-direction:column;gap:10px}
-.editor-day .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.editor-day .row .spacer{flex:1}
-.editor-day .task-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
-.editor-day .task-row.wide{grid-template-columns:1fr 1fr 1fr auto}
-.editor-day .task-row.kj-row-edit{grid-template-columns:1fr auto}
-@media (max-width:700px){.editor-day .task-row,.editor-day .task-row.wide{grid-template-columns:1fr}}
-.editor-day .task-row input{width:100%}
-/* две колонки материалов дня: Naminori слева, интернет справа */
-.editor-day .day-cols{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}
-@media (max-width:760px){.editor-day .day-cols{grid-template-columns:1fr}}
-.editor-day .col{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--card);border:1px solid var(--line-subtle);border-radius:12px}
-.editor-day .col-head{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+/* редактор дня (в модалке): две колонки материалов, как в карточке ученика */
+.modal-body .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal-body .row .spacer{flex:1}
+.day-cols{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}
+@media (max-width:760px){.day-cols{grid-template-columns:1fr}}
+.day-cols .col{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--card);border:1px solid var(--line-subtle);border-radius:12px}
+.col-head{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
 /* группа материалов «из интернета» — в просмотре листается стрелками */
-.editor-day .task-group{
+.task-group{
   display:flex;flex-direction:column;gap:8px;
   border:1px dashed var(--line-strong);border-radius:12px;padding:10px 12px;
   background:color-mix(in srgb,var(--accent) 4%,transparent);
 }
-.editor-day .task-group .col-head{display:flex;align-items:center;gap:8px;color:var(--accent)}
-.editor-day .task-group .col-head .icon-btn{margin-left:auto}
-.editor-day .task-edit{display:flex;flex-direction:column;gap:8px}
+.task-group .col-head{display:flex;align-items:center;gap:8px;color:var(--accent)}
+.task-group .col-head .icon-btn{margin-left:auto}
+.task-edit{display:flex;flex-direction:column;gap:8px}
 .kj-tiles{display:flex;flex-wrap:wrap;gap:6px}
 .kj-tiles:empty{display:none}
 .icon-btn{
@@ -563,6 +556,8 @@ a.g-item:hover{border-color:var(--accent)}
   background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);
   box-shadow:0 24px 70px rgba(0,0,0,.45);
 }
+/* широкая модалка — день с двумя колонками материалов */
+.modal.wide{width:min(1080px,100%)}
 .modal-head{display:flex;align-items:center;gap:12px;padding:18px 22px 13px;border-bottom:1px solid var(--line-subtle)}
 .modal-head .kicker{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
 .modal-head h3{font-size:17px;font-weight:700;margin-top:2px}
