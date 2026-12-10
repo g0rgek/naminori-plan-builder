@@ -503,6 +503,27 @@ a.g-item:hover{border-color:var(--accent)}
   .mine-card{grid-template-columns:1fr}
   .mine-cover{min-height:96px}
 }
+/* карточка «Материалы недели»: стрелки по бокам, белые точки по центру снизу */
+.mat-card{
+  background:var(--tile);border:1px solid var(--line-subtle);border-radius:16px;
+  padding:14px 16px;display:flex;flex-direction:column;gap:10px;
+}
+.mat-body{display:flex;align-items:stretch;gap:8px}
+.mat-slot{flex:1;min-width:0;display:flex}
+.mat-slot .mat-item{flex:1}
+.mat-item{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border:1px dashed var(--line-strong);border-radius:12px;
+  transition:.15s;min-width:0;
+}
+.mat-item:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.mat-ic{font-size:22px;flex:none}
+.mat-txt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.mat-txt b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat-txt em{font-style:normal;font-size:12px;color:var(--text-3)}
+.mat-dots{display:flex;gap:6px;justify-content:center}
+.mat-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28);cursor:pointer;transition:.15s}
+.mat-dot.on{background:#fff}
 /* редактор видео недели */
 .videos-box{
   display:flex;flex-direction:column;gap:8px;
