@@ -264,8 +264,30 @@ function dayEditorHtml(wi, di, day) {
     else if (k === "review" || k === "test" || k === "final") groups.notes.push([t, ti]);
     else groups.web.push([t, ti]);
   });
-  const addBtn = (kind, label) =>
-    `<button class="btn small ghost" data-act="task-add" data-kind="${kind}" data-week="${wi}" data-day="${di}">${label}</button>`;
+  const addBtn = (kind, label, group) =>
+    `<button class="btn small ghost" data-act="task-add" data-kind="${kind}"${group ? ` data-group="${group}"` : ""} data-week="${wi}" data-day="${di}">${label}</button>`;
+
+  /* «из интернета»: одиночные строки и группы — материалы группы листаются стрелками в просмотре */
+  const webGroups = [];
+  const webById = new Map();
+  for (const pair of groups.web) {
+    const g = (pair[0].group || "").trim();
+    if (!g) { webGroups.push({ g: "", items: [pair] }); continue; }
+    if (!webById.has(g)) { const grp = { g, items: [] }; webById.set(g, grp); webGroups.push(grp); }
+    webById.get(g).items.push(pair);
+  }
+  let groupNo = 0;
+  const webBody = webGroups.map(grp => {
+    const rows = grp.items.map(([t, ti]) =>
+      taskRowHtml(wi, di, ti, t, { text: "Cure Dolly 1 · Основные типы предложений", url: "https://…" })).join("");
+    return grp.g ? `
+      <div class="task-group">
+        <div class="col-head sub">Группа · ${grp.items.length} ${plural(grp.items.length, ["материал", "материала", "материалов"])} → карусель в просмотре
+          <button class="icon-btn" data-act="group-del" data-group="${grp.g}" data-week="${wi}" data-day="${di}" title="Расформировать группу">✕</button></div>
+        ${rows}
+        ${addBtn("link", "＋ материал в группу", grp.g)}
+      </div>` : rows;
+  }).join("");
 
   const nmCol = `
     <div class="col col-nm">
@@ -276,8 +298,8 @@ function dayEditorHtml(wi, di, day) {
   const webCol = `
     <div class="col col-web">
       <div class="col-head">🌐 Из интернета</div>
-      ${groups.web.map(([t, ti]) => taskRowHtml(wi, di, ti, t, { text: "Cure Dolly 1 · Основные типы предложений", url: "https://…" })).join("")}
-      <div class="row"><span class="spacer"></span>${addBtn("link", "＋ материал")}</div>
+      ${webBody}
+      <div class="row"><span class="spacer"></span>${addBtn("link", "＋ материал")}<button class="btn small ghost" data-act="group-add" data-week="${wi}" data-day="${di}">＋ группа</button></div>
     </div>`;
   const kjCol = `
     <div class="col col-kj">
@@ -405,6 +427,31 @@ const carousel = links => `
     <div class="cd-store" hidden>${links.join("")}</div>
   </div>`;
 
+/* материалы «из интернета»: отдельные ссылки + группы, которые в просмотре листаются стрелками */
+const srcLink = t => t.kind === "cd" ? cdLink(t) : t.kind === "tk" ? tkLink(t)
+  : `<a class="cd-link" href="${esc(t.url)}" target="_blank" rel="noopener">
+      <span>🌐</span><span><b>${esc(t.text)}</b></span><span class="jp" style="margin-left:auto">↗</span></a>`;
+function srcGroupsHtml(tasks) {
+  const webKinds = new Set(["cd", "tk", "link", "web"]);
+  const groups = [];
+  const byId = new Map();
+  let tkSlot = null;                       // legacy: несколько Tae Kim без группы → одна карусель
+  for (const t of tasks) {
+    if (!webKinds.has(t.kind || "")) continue;
+    const g = (t.group || "").trim();
+    if (g) {
+      if (!byId.has(g)) { const list = []; byId.set(g, list); groups.push(list); }
+      byId.get(g).push(t);
+      continue;
+    }
+    if (t.kind === "tk") {
+      if (!tkSlot) { tkSlot = []; groups.push(tkSlot); }
+      tkSlot.push(t);
+    } else groups.push([t]);
+  }
+  return groups.map(list => (list.length > 1 ? carousel(list.map(srcLink)) : srcLink(list[0]))).join("");
+}
+
 function dayPreviewHtml(num, day) {
   const tasks = dayTasks(day);
   const by = k => tasks.filter(t => (t.kind || "") === k);
@@ -430,10 +477,7 @@ function dayPreviewHtml(num, day) {
       <div class="day-note">Полный пробник на сайте: <a href="https://naminori.fun/jlpt?level=N5" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">JLPT N5 на время ↗</a>.</div>
     </div>`;
   } else {
-    const srcHtml = [
-      cd.length === 1 ? cdLink(cd[0]) : "",
-      tk.length > 1 ? carousel(tk.map(tkLink)) : tk.length === 1 ? tkLink(tk[0]) : "",
-    ].join("");
+    const srcHtml = srcGroupsHtml(tasks);
     const reviewHtml = reviews.map(t => `<div class="day-note">🔁 ${esc(t.text)}</div>`).join("");
     const testHtml = tests.map(t => `<div class="test">✅ ${esc(t.text)}</div>`).join("");
     /* на днях без грамматики повторение уходит в левую колонку — она не пустует */
@@ -744,7 +788,17 @@ document.addEventListener("click", e => {
       else if (kind === "words") { t.kind = "words"; t.url = "https://naminori.fun/vocab?level=N5&new=1"; }
       else if (kind === "review") { t.kind = "review"; }
       else { t.kind = "link"; t.url = ""; }
+      if (btn.dataset.group) t.group = btn.dataset.group;
       week.days[di].tasks.push(t); break;
+    }
+    case "group-add": {
+      week.days[di].tasks.push({ kind: "link", text: "", url: "", group: "g" + Date.now().toString(36) });
+      break;
+    }
+    case "group-del": {
+      const g = btn.dataset.group;
+      week.days[di].tasks.forEach(t => { if (t.group === g) delete t.group; });
+      break;
     }
     case "task-del":    week.days[di].tasks.splice(Number(btn.dataset.task), 1); break;
     case "mat-add":     week.materials.push({ kind: "link", title: "", url: "", note: "" }); break;
