@@ -673,6 +673,10 @@ footer{
   /* панель управления: поля переносятся, файловый инпут не распирает строку */
   .controls .field{flex-wrap:wrap}
   .controls .field input[type=file]{max-width:100%;min-width:0}
+  /* «Недель» и «Дней в неделе» — каждая в свою колонку: подпись сверху, каунтер+кнопка под ней */
+  .controls .row{flex-direction:column;align-items:stretch}
+  .controls .field label{flex-basis:100%}
+  .controls .field input[type=number]{flex:1;min-width:88px;width:auto}
   /* модалки на весь экран */
   .overlay{padding:8px}
   .modal,.modal.wide{width:100%;max-height:92vh;border-radius:16px}
