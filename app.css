@@ -499,10 +499,12 @@ a.g-item:hover{border-color:var(--accent)}
   .mine-card{grid-template-columns:1fr}
   .mine-cover{min-height:96px}
 }
-/* редактор видео недели */
+/* редактор материалов недели — тонированная подложка, чтобы отличаться от карточек дней */
 .videos-box{
   display:flex;flex-direction:column;gap:8px;
-  padding:12px 14px;background:var(--tile);border:1px solid var(--line-subtle);border-radius:var(--r-tile);
+  padding:12px 14px;border-radius:var(--r-tile);
+  background:color-mix(in srgb,var(--accent) 8%,var(--tile));
+  border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line-subtle));
 }
 .video-row{display:grid;grid-template-columns:150px 1fr 1fr auto;gap:8px;align-items:center}
 .video-row.full{grid-template-columns:1fr}
