@@ -641,3 +641,37 @@ footer{
   .page-title{font-size:20px}
   .top-search{display:none}
 }
+
+/* ---------- телефон (≈ iPhone): недели, дни, карточки ---------- */
+@media (max-width:700px){
+  /* кнопка недели: номер и шеврон сверху, заголовок на всю ширину; фон не растягивается */
+  .week-head-btn{flex-wrap:wrap;gap:8px;padding:12px 14px;background-size:auto,cover}
+  .week-title{flex:1 1 100%;order:3;margin-top:2px}
+  .week-title h3{font-size:15.5px;line-height:1.3}
+  .week-title .meta{gap:5px}
+  .week-right{margin-left:auto;order:2}
+  .week-progress{display:none}
+  /* день: бейджи под заголовком, а не рядом */
+  .day-top{flex-wrap:wrap}
+  .day-badges{margin-left:0;order:3;flex-basis:100%}
+  /* материалы недели: обложка сверху, текст под ней, кнопки в столбик на всю ширину */
+  .mine-card{grid-template-columns:1fr}
+  .mine-actions .btn{flex:1 1 100%}
+  /* списки конструктора: заголовок сверху, кнопки — одной линией под ним */
+  .list-row{gap:8px}
+  .list-row .row-main{min-width:0;flex-basis:100%;order:1}
+  .list-row .btn.small{flex:1 1 auto}
+  .list-row .icon-btn{margin-left:auto}
+  /* шапка: переносится на две строки, ничего не наезжает */
+  .app-bar{height:auto;min-height:56px;padding-top:8px;padding-bottom:8px}
+  .app-bar-in{flex-wrap:wrap;row-gap:8px}
+  .page-title{font-size:17px;flex-basis:100%}
+  /* панель управления: поля переносятся, файловый инпут не распирает строку */
+  .controls .field{flex-wrap:wrap}
+  .controls .field input[type=file]{max-width:100%;min-width:0}
+  /* модалки на весь экран */
+  .overlay{padding:8px}
+  .modal,.modal.wide{width:100%;max-height:92vh;border-radius:16px}
+  .modal .grid{grid-template-columns:1fr}
+  .day-cols{grid-template-columns:1fr}
+}
