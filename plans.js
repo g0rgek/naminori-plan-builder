@@ -619,8 +619,9 @@ function applyModeUi() {
   const view = mode === "view";
   const btn = $("#mode-btn");
   btn.textContent = view ? "Редактировать" : "Просмотр";
-  btn.classList.toggle("primary", view);
-  btn.classList.toggle("ghost", !view);
+  /* обе кнопки синие с тёмным текстом — переключение режимов заметно */
+  btn.classList.add("primary");
+  btn.classList.remove("ghost");
   $(".app-bar").hidden = view;
   $("#controls").hidden = view;
   document.querySelector(".lead").hidden = view;
