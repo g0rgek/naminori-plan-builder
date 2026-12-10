@@ -285,7 +285,8 @@ function materialsEditorHtml(wi, week) {
         <input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="url" value="${esc(m.url)}" placeholder="Ссылка: видео, картинка, подкаст…">
         <button class="icon-btn" data-act="mat-del" data-week="${wi}" data-mi="${mi}" title="Удалить материал">✕</button>
       </div>
-      <div class="video-row full"><input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="note" value="${esc(m.note)}" placeholder="Описание — что это и зачем (одна строка)"></div>`).join("")}
+      <div class="video-row full"><input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="note" value="${esc(m.note)}" placeholder="Описание — что это и зачем (одна строка)"></div>
+      ${m.kind === "video" ? `<div class="video-row full"><input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="subs" value="${esc(m.subs)}" placeholder="Субтитры — где взять (например: .ass с jimaku.cc)"></div>` : ""}`).join("")}
   </div>`;
 }
 
@@ -509,11 +510,15 @@ function renderMaterial(wi) {
   card.querySelector(".vid-tabs").innerHTML = materials.map((x, i) =>
     `<button class="vid-tab${i === idx ? " active" : ""}" data-mdot="${i}">${(MAT_META[x.kind] || MAT_META.link).label}</button>`).join("");
   const isYt = /youtube\.com|youtu\.be/.test(m.url || "");
+  const isVideo = m.kind === "video";
+  const subs = (m.subs || "").trim();
   const tip = card.querySelector("[data-tip]");
-  tip.innerHTML = isYt
-    ? `🔤 <b>Субтитры:</b> ничего настраивать не нужно — японские субтитры включаются в настройках расширения Naminori.`
-    : "";
-  tip.style.display = isYt ? "" : "none";
+  tip.innerHTML = !isVideo ? "" : subs
+    ? `🔤 <b>Субтитры:</b> ${esc(subs)}`
+    : isYt
+      ? `🔤 <b>Субтитры:</b> ничего настраивать не нужно — японские субтитры включаются в настройках расширения Naminori.`
+      : `🔤 <b>Субтитры:</b> не указаны`;
+  tip.style.display = isVideo ? "" : "none";
   const primary = m.kind === "video" ? (isYt ? "Смотреть на YouTube ↗" : "Смотреть ↗") : "Открыть ↗";
   const guide = m.kind === "video"
     ? `<a class="btn ghost" href="https://naminori.fun/apps/extension" target="_blank" rel="noopener">Как настроить майнинг ↗</a>`
