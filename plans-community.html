@@ -34,7 +34,7 @@
 </defs></svg>
 
 <aside class="sidebar">
-  <a class="logo" href="index.html?v=2" aria-label="Naminori — Учить">
+  <a class="logo" href="index.html?v=3" aria-label="Naminori — Учить">
     <svg viewBox="0 0 32 32" aria-hidden="true">
       <mask id="logo-cut-c"><rect width="32" height="32" fill="#fff"/><circle cx="21.6" cy="9" r="3.3" fill="#000"/><g fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"><path d="M5 18 q3.5 -4.6 7 0 t7 0 t7 0"/><path d="M5 24 q3.5 -4.6 7 0 t7 0 t7 0"/></g></mask>
       <rect width="32" height="32" rx="7.5" fill="var(--accent)" mask="url(#logo-cut-c)"/>
@@ -42,11 +42,11 @@
     Naminori
   </a>
   <nav class="side-nav" aria-label="Разделы">
-    <a class="side-item" href="index.html?v=2" title="Главная">
+    <a class="side-item" href="index.html?v=3" title="Главная">
       <span class="side-plate"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></span>
       <span>Главная</span>
     </a>
-    <a class="side-item" aria-current="page" href="index.html?v=2" title="Учить">
+    <a class="side-item" aria-current="page" href="index.html?v=3" title="Учить">
       <span class="side-plate"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></span>
       <span>Учить</span>
     </a>
@@ -200,16 +200,16 @@ function renderList() {
   const data = load();
   const saved = data && data.plan && Array.isArray(data.plan.weeks) && data.plan.weeks.length && !isFiller(data.plan) ? data.plan : null;
   const rows = [];
-  if (SEED) rows.push(rowHtml(SEED.plan, "Naminori", "plans.html?plan=seed&v=2"));
+  if (SEED) rows.push(rowHtml(SEED.plan, "Naminori", "plans.html?plan=seed&v=3"));
   if (saved && !(SEED && saved.name === SEED.plan.name && stats(saved).tasks === stats(SEED.plan).tasks)) {
-    rows.push(rowHtml(saved, "Вы", "plans.html?v=2"));
+    rows.push(rowHtml(saved, "Вы", "plans.html?v=3"));
   }
   $("#list").innerHTML = rows.length
     ? rows.join("")
     : `<div class="plan-empty">Планов пока нет — нажмите <b>«＋ Новый план»</b>, чтобы собрать свой, или <b>«Импорт из JSON»</b>.</div>`;
 }
 
-$("#new-btn").onclick = () => { location.href = "plans.html?new=1&v=2"; };
+$("#new-btn").onclick = () => { location.href = "plans.html?new=1&v=3"; };
 
 $("#import-btn").onclick = () => $("#import-input").click();
 $("#import-input").addEventListener("change", async e => {
