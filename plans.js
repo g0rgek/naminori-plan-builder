@@ -7,7 +7,7 @@
 
 const STORE_KEY = "nm-plans-builder-v1";
 const DEFAULT_DAYS = 7;
-const SEED_VERSION = 3;          // неделя = материалы (концепция «видео недели» ушла)
+const SEED_VERSION = 4;          // v4: Tae Kim одного дня собран в группу
 const SLICE_WIDTH = 2000;          // как в демо: полосы 2000 px wide
 const $ = sel => document.querySelector(sel);
 

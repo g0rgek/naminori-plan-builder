@@ -254,7 +254,7 @@ WEEKS = [
           {"final":"Мини-экзамен: 91 конструкция плана (68 N5 + 23 N4) · 80 кандзи · чтение 2–3 коротких текстов · рассказ о себе (5–7 предложений)"}]},
 ]
 
-def build_week(w):
+def build_week(w, wi):
     materials = []
     for v in w.get("videos", []):
         if v["kind"] == "youtube":
@@ -282,10 +282,15 @@ def build_week(w):
             slug, title = CD[day["cd"]]
             tasks.append({"kind": "cd", "text": f"Cure Dolly {day['cd']} · {title}",
                           "url": f"{CURE}/{slug}.html"})
-        for key in day.get("tk", []):
+        tk_keys = day.get("tk", [])
+        for key in tk_keys:
             f, title = TK[key]
-            tasks.append({"kind": "tk", "text": f"Tae Kim · {title}",
-                          "url": f"{TAE}/{f}.html"})
+            t = {"kind": "tk", "text": f"Tae Kim · {title}",
+                 "url": f"{TAE}/{f}.html"}
+            # несколько глав Tae Kim в один день — в группу: в просмотре листаются каруселью
+            if len(tk_keys) > 1:
+                t["group"] = f"tk-w{wi}-d{di}"
+            tasks.append(t)
         if kj:
             tasks.append({"kind": "kanji", "text": " ".join(kj),
                           "url": f"{NM}/kanji/{kj[0]}"})
@@ -304,7 +309,7 @@ def build_week(w):
     return {"theme": w["theme"], "vocab": w["vocab"], "kanji": w["kanji"],
             "materials": materials, "days": days}
 
-plan = {"name": "JLPT N5 за 2 месяца", "weeks": [build_week(w) for w in WEEKS]}
+plan = {"name": "JLPT N5 за 2 месяца", "weeks": [build_week(w, wi) for wi, w in enumerate(WEEKS)]}
 
 strips = []
 for i in range(1, 9):
@@ -312,7 +317,7 @@ for i in range(1, 9):
         strips.append("data:image/jpeg;base64," + base64.b64encode(f.read()).decode("ascii"))
 
 payload = {
-    "app": "naminori-plans-builder", "version": 3,
+    "app": "naminori-plans-builder", "version": 4,
     "plan": plan, "strips": strips,
     "imageName": "hokusai.jpg (нарезка демо)", "source": "",
     "migratedFrom": "naminori-plans-demo",
