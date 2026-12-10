@@ -284,7 +284,8 @@ function materialsEditorHtml(wi, week) {
         <input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="title" value="${esc(m.title)}" placeholder="Название материала">
         <input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="url" value="${esc(m.url)}" placeholder="Ссылка: видео, картинка, подкаст…">
         <button class="icon-btn" data-act="mat-del" data-week="${wi}" data-mi="${mi}" title="Удалить материал">✕</button>
-      </div>`).join("")}
+      </div>
+      <div class="video-row full"><input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="note" value="${esc(m.note)}" placeholder="Описание — что это и зачем (одна строка)"></div>`).join("")}
   </div>`;
 }
 
@@ -417,32 +418,35 @@ function weekExtrasHtml(wi, week) {
   return matHtml + linksHtml;
 }
 
-/* карточка «Материалы недели»: стрелки ‹ › и белые точки-индикаторы по центру снизу */
+/* карточка «Материалы недели» — большого размера, как видео-карточка демо:
+   обложка + название + описание + кнопки; переключение — вкладки и стрелки, точки снизу */
 const MAT_META = {
-  video:   { icon: "🎬", label: "Видео" },
-  image:   { icon: "🖼", label: "Картинка" },
-  podcast: { icon: "🎧", label: "Подкаст" },
-  link:    { icon: "🔗", label: "Ссылка" },
+  video:   { icon: "🎬", label: "Видео", cover: "動画" },
+  image:   { icon: "🖼", label: "Картинка", cover: "画像" },
+  podcast: { icon: "🎧", label: "Подкаст", cover: "音声" },
+  link:    { icon: "🔗", label: "Ссылка", cover: "素材" },
 };
+const hostOf = url => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
 function materialsCardHtml(wi, week) {
   const materials = week.materials || [];
   return `
-    <section class="mat-card" data-mweek="${wi}">
-      <div class="mine-kicker">🧭 Материалы недели</div>
-      <div class="mat-body">
-        <button class="vid-arrow" data-mprev title="Предыдущий материал">‹</button>
-        <div class="mat-slot" data-slot></div>
-        <button class="vid-arrow" data-mnext title="Следующий материал">›</button>
+    <section class="mine-card mat-card" data-mweek="${wi}">
+      <div class="mine-cover" aria-hidden="true">
+        <span class="jp cov-jp">動画</span><span class="play">▶</span><span class="cov-lbl"></span>
       </div>
-      <div class="mat-dots">${materials.map(() => `<i class="mat-dot"></i>`).join("")}</div>
-      <div class="mat-store" hidden>${materials.map(m => {
-        const meta = MAT_META[m.kind] || MAT_META.link;
-        return `<a class="mat-item" href="${esc(m.url)}" target="_blank" rel="noopener">
-          <span class="mat-ic" aria-hidden="true">${meta.icon}</span>
-          <span class="mat-txt"><b>${esc(m.title || "Материал")}</b><em>${meta.label}</em></span>
-          <span class="jp" style="margin-left:auto">↗</span>
-        </a>`;
-      }).join("")}</div>
+      <div class="mine-body">
+        <div class="mine-kicker">🧭 Материалы недели</div>
+        <div class="vid-nav">
+          <button class="vid-arrow" data-mprev title="Предыдущий материал">‹</button>
+          <div class="vid-tabs"></div>
+          <button class="vid-arrow" data-mnext title="Следующий материал">›</button>
+        </div>
+        <h4 data-title></h4>
+        <div class="mine-meta" data-meta></div>
+        <p data-note></p>
+        <div class="mine-actions" data-actions></div>
+        <div class="mat-dots">${materials.map(() => `<i class="mat-dot"></i>`).join("")}</div>
+      </div>
     </section>`;
 }
 
@@ -490,9 +494,26 @@ function renderMaterial(wi) {
   if (!card) return;
   const materials = plan.weeks[wi].materials || [];
   const idx = matIdx[wi] || 0;
-  const items = card.querySelectorAll(".mat-store .mat-item");
-  if (!items.length) return;
-  card.querySelector("[data-slot]").replaceChildren(items[Math.min(idx, items.length - 1)].cloneNode(true));
+  const m = materials[idx];
+  if (!m) return;
+  const meta = MAT_META[m.kind] || MAT_META.link;
+  const host = hostOf(m.url);
+  card.querySelector(".cov-jp").textContent = meta.cover;
+  card.querySelector(".cov-lbl").textContent = "неделя " + (wi + 1) +
+    (materials.length > 1 ? ` · ${idx + 1}/${materials.length}` : "");
+  card.querySelector("[data-title]").textContent = m.title || "Материал";
+  card.querySelector("[data-meta]").textContent = meta.label + (host ? " · " + host : "");
+  card.querySelector("[data-note]").textContent = m.note || "";
+  card.querySelector(".vid-nav").style.display = materials.length > 1 ? "" : "none";
+  card.querySelector(".vid-tabs").innerHTML = materials.map((x, i) =>
+    `<button class="vid-tab${i === idx ? " active" : ""}" data-mdot="${i}">${(MAT_META[x.kind] || MAT_META.link).label}</button>`).join("");
+  const isYt = /youtube\.com|youtu\.be/.test(m.url || "");
+  const primary = m.kind === "video" ? (isYt ? "Смотреть на YouTube ↗" : "Смотреть ↗") : "Открыть ↗";
+  const guide = m.kind === "video"
+    ? `<a class="btn ghost" href="https://naminori.fun/apps/extension" target="_blank" rel="noopener">Как настроить майнинг ↗</a>`
+    : "";
+  card.querySelector("[data-actions]").innerHTML =
+    `<a class="btn primary" href="${esc(m.url || "#")}" target="_blank" rel="noopener">${primary}</a>${guide}`;
   card.querySelectorAll(".mat-dot").forEach((d, i) => d.classList.toggle("on", i === idx));
 }
 
@@ -508,14 +529,15 @@ document.addEventListener("click", e => {
     mountCarousel(car);
     return;
   }
-  const matDot = e.target.closest(".mat-dot");
+  const matDot = e.target.closest(".mat-dot,[data-mdot]");
   const matArrow = e.target.closest("[data-mprev],[data-mnext]");
   if (matDot || matArrow) {
     const card = (matDot || matArrow).closest(".mat-card");
     const wi = Number(card.dataset.mweek);
     const materials = plan.weeks[wi]?.materials || [];
     if (!materials.length) return;
-    if (matDot) matIdx[wi] = [...card.querySelectorAll(".mat-dot")].indexOf(matDot);
+    if (matDot && matDot.hasAttribute("data-mdot")) matIdx[wi] = Number(matDot.dataset.mdot);
+    else if (matDot) matIdx[wi] = [...card.querySelectorAll(".mat-dot")].indexOf(matDot);
     else if (matArrow.matches("[data-mnext]")) matIdx[wi] = ((matIdx[wi] || 0) + 1) % materials.length;
     else matIdx[wi] = ((matIdx[wi] || 0) - 1 + materials.length) % materials.length;
     renderMaterial(wi);
@@ -642,7 +664,7 @@ document.addEventListener("click", e => {
   switch (act) {
     case "task-add":    week.days[di].tasks.push({ text: "", url: "" }); break;
     case "task-del":    week.days[di].tasks.splice(Number(btn.dataset.task), 1); break;
-    case "mat-add":     week.materials.push({ kind: "link", title: "", url: "" }); break;
+    case "mat-add":     week.materials.push({ kind: "link", title: "", url: "", note: "" }); break;
     case "mat-del":     week.materials.splice(Number(btn.dataset.mi), 1); break;
     case "day-add":     week.days.push(makeDay()); break;
     case "day-del":     week.days.splice(di, 1); break;
