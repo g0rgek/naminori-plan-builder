@@ -393,9 +393,12 @@ function daysListHtml(wi) {
       <button class="icon-btn" data-act="day-del" data-week="${wi}" data-day="${di}" title="Удалить день">✕</button>
     </div>`;
   }).join("");
+  /* стандартная неделя — 7 дней: кнопка «＋ день» только пока дней меньше */
+  const dayAddBtn = w.days.length >= DEFAULT_DAYS ? "" :
+    `<button class="btn small ghost" data-act="day-add" data-week="${wi}">＋ день</button>`;
   return crumbsHtml() + `<div class="list-table">${rows}</div>
     <div class="row" style="display:flex;gap:8px;margin-top:10px">
-      <button class="btn small ghost" data-act="day-add" data-week="${wi}">＋ день</button>
+      ${dayAddBtn}
       <button class="btn small ghost" data-act="week-edit" data-week="${wi}">🧭 Материалы недели</button>
     </div>`;
 }
