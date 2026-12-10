@@ -521,7 +521,7 @@ function renderMaterial(wi) {
   tip.style.display = isVideo ? "" : "none";
   const primary = m.kind === "video" ? (isYt ? "Смотреть на YouTube ↗" : "Смотреть ↗") : "Открыть ↗";
   const guide = m.kind === "video"
-    ? `<a class="btn ghost" href="https://naminori.fun/apps/extension" target="_blank" rel="noopener">Как настроить майнинг ↗</a>`
+    ? `<button class="btn ghost" data-guide>Как настроить майнинг</button>`
     : "";
   card.querySelector("[data-actions]").innerHTML =
     `<a class="btn primary" href="${esc(m.url || "#")}" target="_blank" rel="noopener">${primary}</a>${guide}`;
@@ -778,7 +778,20 @@ $("#help-btn").onclick = openHelp;
 $("#help-close").onclick = closeHelp;
 $("#help-done").onclick = closeHelp;
 helpOverlay.addEventListener("click", e => { if (e.target === helpOverlay) closeHelp(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !helpOverlay.hidden) closeHelp(); });
+
+/* инструкция майнинга — окно с блюром заднего плана */
+const miningOverlay = $("#mining");
+const openMining = () => { miningOverlay.hidden = false; };
+const closeMining = () => { miningOverlay.hidden = true; };
+$("#mining-close").onclick = closeMining;
+$("#mining-done").onclick = closeMining;
+miningOverlay.addEventListener("click", e => { if (e.target === miningOverlay) closeMining(); });
+document.addEventListener("click", e => { if (e.target.closest("[data-guide]")) openMining(); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (!miningOverlay.hidden) closeMining();
+  else if (!helpOverlay.hidden) closeHelp();
+});
 
 /* ---------------- start ---------------- */
 loadState();
