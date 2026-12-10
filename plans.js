@@ -523,8 +523,11 @@ function renderMaterial(wi) {
   const guide = m.kind === "video"
     ? `<button class="btn ghost" data-guide>Как настроить майнинг</button>`
     : "";
+  const subsBtn = m.subs
+    ? `<a class="btn ghost" href="${esc(m.subs)}" target="_blank" rel="noopener">Субтитры .ass ↗</a>`
+    : "";
   card.querySelector("[data-actions]").innerHTML =
-    `<a class="btn primary" href="${esc(m.url || "#")}" target="_blank" rel="noopener">${primary}</a>${guide}`;
+    `<a class="btn primary" href="${esc(m.url || "#")}" target="_blank" rel="noopener">${primary}</a>${subsBtn}${guide}`;
   card.querySelectorAll(".mat-dot").forEach((d, i) => d.classList.toggle("on", i === idx));
 }
 

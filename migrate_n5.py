@@ -261,7 +261,8 @@ def build_week(w):
             url = f"https://www.youtube.com/watch?v={v['id']}"
         else:
             url = v["url"]
-        materials.append({"kind": "video", "title": v["title"], "url": url})
+        materials.append({"kind": "video", "title": v["title"], "url": url,
+                          "subs": v.get("subs", ""), "note": ""})
     study_days = len(w["days"]) - 1
     kchars = w["kanji"].split(" ")
     per_day = len(kchars) // study_days
