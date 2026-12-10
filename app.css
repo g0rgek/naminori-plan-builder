@@ -677,9 +677,22 @@ footer{
   .controls .row{flex-direction:column;align-items:stretch}
   .controls .field label{flex-basis:100%}
   .controls .field input[type=number]{flex:1;min-width:88px;width:auto}
-  /* модалки на весь экран */
-  .overlay{padding:8px}
-  .modal,.modal.wide{width:100%;max-height:92vh;border-radius:16px}
+  /* модалки — полноэкранная шторка, контент скролится внутри */
+  .overlay{padding:0}
+  .modal,.modal.wide{width:100%;max-height:100dvh;border-radius:0}
+  .modal-head{padding:14px 16px 10px}
+  .modal-body{padding:14px 16px 22px}
   .modal .grid{grid-template-columns:1fr}
   .day-cols{grid-template-columns:1fr}
+  /* модалка дня: управление и кнопки — столбиком на всю ширину */
+  .modal-body>.row{flex-direction:column;align-items:stretch}
+  .modal-body>.row select,.modal-body>.row input{width:100%}
+  .day-cols .col{padding:10px}
+  .col>.row{flex-direction:column;align-items:stretch}
+  .col>.row .btn{width:100%}
+  .modal-foot .btn{flex:1 1 100%}
+  /* строки заданий переносятся: текст сверху, кнопки под ним */
+  .task-line{flex-wrap:wrap}
+  .task-line .row-main{flex-basis:100%}
+  .task-line .icon-btn{margin-left:auto}
 }
