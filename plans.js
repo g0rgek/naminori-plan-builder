@@ -444,6 +444,7 @@ function materialsCardHtml(wi, week) {
         <h4 data-title></h4>
         <div class="mine-meta" data-meta></div>
         <p data-note></p>
+        <div class="anime-tip" data-tip></div>
         <div class="mine-actions" data-actions></div>
         <div class="mat-dots">${materials.map(() => `<i class="mat-dot"></i>`).join("")}</div>
       </div>
@@ -508,6 +509,11 @@ function renderMaterial(wi) {
   card.querySelector(".vid-tabs").innerHTML = materials.map((x, i) =>
     `<button class="vid-tab${i === idx ? " active" : ""}" data-mdot="${i}">${(MAT_META[x.kind] || MAT_META.link).label}</button>`).join("");
   const isYt = /youtube\.com|youtu\.be/.test(m.url || "");
+  const tip = card.querySelector("[data-tip]");
+  tip.innerHTML = isYt
+    ? `🔤 <b>Субтитры:</b> ничего настраивать не нужно — японские субтитры включаются в настройках расширения Naminori.`
+    : "";
+  tip.style.display = isYt ? "" : "none";
   const primary = m.kind === "video" ? (isYt ? "Смотреть на YouTube ↗" : "Смотреть ↗") : "Открыть ↗";
   const guide = m.kind === "video"
     ? `<a class="btn ghost" href="https://naminori.fun/apps/extension" target="_blank" rel="noopener">Как настроить майнинг ↗</a>`

@@ -474,6 +474,13 @@ a.g-item:hover{border-color:var(--accent)}
 .mine-body p{font-size:13px;color:var(--text-2);margin-top:3px}
 .mine-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 .mine-actions .btn{height:42px;padding:0 14px;font-size:13.5px}
+/* плашка-подсказка про субтитры (как в демо) */
+.anime-tip{
+  font-size:12.5px;color:var(--text-2);margin-top:6px;
+  background:color-mix(in srgb,var(--accent) 8%,transparent);
+  border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:8px 11px;
+}
+.anime-tip b{color:var(--text-1)}
 .vid-nav{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .vid-tabs{display:flex;gap:6px;flex-wrap:wrap}
 .vid-tab{
