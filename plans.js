@@ -20,6 +20,7 @@ let sourceData = "";               // dataURL уменьшенного ориг�
 let mode = "edit";                 // "edit" | "view"
 let seededNow = false;             // план загружен из встроенного N5 → стартуем в просмотре
 let allOpen = false;
+let nav = { wi: null };            // навигация редактора: null → список недель, wi → список дней недели
 let saveWarn = "";
 
 const makeDay = kind => ({ kind: kind || "study", title: "", tasks: [] });
@@ -235,26 +236,152 @@ const kjTilesHtml = chars =>
   `<div class="kj-tiles">${(chars || "").split(/\s+/).filter(Boolean).map(ch =>
     `<a class="kj jp" href="https://naminori.fun/kanji/${encodeURIComponent(ch)}" target="_blank" rel="noopener"><b>${esc(ch)}</b></a>`).join("")}</div>`;
 
-function taskRowHtml(wi, di, ti, t, placeholders) {
-  const kind = t.kind || "";
-  const wide = kind === "grammar";
-  const url = kind === "kanji"
-    ? ""
-    : `<input type="text" data-week="${wi}" data-day="${di}" data-task="${ti}" data-field="url"
-        value="${esc(t.url)}" placeholder="${placeholders?.url || "Ссылка (необязательно): https://…"}">`;
-  const note = wide
-    ? `<input type="text" data-week="${wi}" data-day="${di}" data-task="${ti}" data-field="note"
-        value="${esc(t.note)}" placeholder="${placeholders?.note || "Значение"}">`
-    : "";
-  return `<div class="task-row${wide ? " wide" : ""}">
-    <input type="text" data-week="${wi}" data-day="${di}" data-task="${ti}" data-field="text"
-      value="${esc(t.text)}" placeholder="${placeholders?.text || "Задание дня — что делать"}">
-    ${note}${url}
+/* редактор: master-detail — список сущностей и маленькие окна редактирования */
+const TASK_LABEL = {
+  grammar: "грамматика", words: "слова", kanji: "кандзи",
+  cd: "Cure Dolly", tk: "Tae Kim", link: "материал",
+  review: "заметка", test: "тест", final: "экзамен",
+};
+const kindLabel = k => TASK_LABEL[k] || "материал";
+
+/* ---------- стек модалок: каждое редактирование — в отдельном окне ---------- */
+const modalStack = [];
+let modalZ = 100;
+
+function openModal(kicker, title) {
+  const ov = document.createElement("div");
+  ov.className = "overlay";
+  ov.style.zIndex = String(++modalZ);
+  ov.innerHTML = `
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>${kicker ? `<div class="kicker">${kicker}</div>` : ""}<h3>${title}</h3></div>
+        <button class="modal-close" data-modal-close aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body"></div>
+    </div>`;
+  document.body.appendChild(ov);
+  const entry = { el: ov, render: null };
+  ov.addEventListener("click", e => {
+    if (e.target === ov || e.target.closest("[data-modal-close]")) closeTopModal();
+  });
+  modalStack.push(entry);
+  return entry;
+}
+function closeTopModal() { modalStack.pop()?.el.remove(); }
+function refreshModals() { modalStack.forEach(m => m.render && m.render()); }
+
+/* ---------- окна: неделя / материал / день / задание ---------- */
+function openWeekModal(wi) {
+  const m = openModal("Конструктор · неделя " + (wi + 1), "Редактирование недели");
+  m.render = () => {
+    const w = plan.weeks[wi];
+    if (!w) return closeTopModal();
+    m.el.querySelector(".modal-body").innerHTML = weekFormHtml(wi, w);
+  };
+  m.render();
+}
+
+function openMatModal(wi, mi) {
+  const m = openModal("Конструктор · материал", "Редактирование материала");
+  m.render = () => {
+    const mat = plan.weeks[wi]?.materials?.[mi];
+    if (!mat) return closeTopModal();
+    m.el.querySelector(".modal-body").innerHTML = matFormHtml(wi, mi, mat);
+  };
+  m.render();
+}
+
+function openDayModal(wi, di) {
+  const m = openModal("Конструктор · день " + (di + 1), "Редактирование дня");
+  m.render = () => {
+    const d = plan.weeks[wi]?.days?.[di];
+    if (!d) return closeTopModal();
+    m.el.querySelector(".modal-body").innerHTML = dayFormHtml(wi, di, d);
+  };
+  m.render();
+}
+
+function openTaskModal(wi, di, ti) {
+  const m = openModal("Задание · день " + (di + 1), "Редактирование задания");
+  m.render = () => {
+    const t = plan.weeks[wi]?.days?.[di]?.tasks?.[ti];
+    if (!t) return closeTopModal();
+    m.el.querySelector(".modal-body").innerHTML = taskFormHtml(wi, di, ti, t);
+  };
+  m.render();
+}
+
+/* ---------- компактные строки задач в списках ---------- */
+function taskLineHtml(wi, di, ti, t) {
+  const inGroup = (t.group || "").trim() ? " · в группе" : "";
+  return `<div class="task-line">
+    <span class="chip kind-chip">${kindLabel(t.kind)}${inGroup}</span>
+    <button class="row-main" data-act="task-edit" data-week="${wi}" data-day="${di}" data-task="${ti}">
+      <b>${esc(t.text || t.url || "пусто — нажмите ✎")}</b>
+      ${t.url && t.text ? `<span class="note">${esc(t.url)}</span>` : ""}
+    </button>
+    <button class="icon-btn" data-act="task-edit" data-week="${wi}" data-day="${di}" data-task="${ti}" title="Редактировать">✎</button>
     <button class="icon-btn" data-act="task-del" data-week="${wi}" data-day="${di}" data-task="${ti}" title="Удалить задание">✕</button>
   </div>`;
 }
 
-function dayEditorHtml(wi, di, day) {
+/* ---------- крошки и списки ---------- */
+function crumbsHtml() {
+  const planCrumb = `<button class="crumb${nav.wi === null ? " current" : ""}" data-act="crumb-weeks">📋 План · ${esc(plan.name || "без названия")}</button>`;
+  const weekCrumb = nav.wi !== null ? `<span class="crumb-sep">›</span><span class="crumb current">🗓 Неделя ${nav.wi + 1}</span>` : "";
+  return `<nav class="crumbs">${planCrumb}${weekCrumb}</nav>`;
+}
+
+function weeksListHtml() {
+  const rows = plan.weeks.map((w, wi) => `
+    <div class="list-row">
+      <span class="week-num">Неделя ${wi + 1}</span>
+      <button class="row-main" data-act="week-days" data-week="${wi}">
+        <b>${esc(w.theme) || "Без темы"}</b>
+        <span class="note">${w.days.length} ${plural(w.days.length, ["день", "дня", "дней"])} · ${weekTasks(w)} ${plural(weekTasks(w), ["задание", "задания", "заданий"])} · ${kanjiCount(w)} кандзи${w.vocab ? " · 📚 " + esc(w.vocab) : ""}</span>
+      </button>
+      ${(w.materials || []).length ? `<span class="chip">🧭 ${(w.materials || []).length}</span>` : ""}
+      <button class="btn small ghost" data-act="week-edit" data-week="${wi}">✎ Редактировать</button>
+      <button class="icon-btn" data-act="week-up" data-week="${wi}" title="Неделя выше">↑</button>
+      <button class="icon-btn" data-act="week-down" data-week="${wi}" title="Неделя ниже">↓</button>
+      <button class="icon-btn" data-act="week-del" data-week="${wi}" title="Удалить неделю">✕</button>
+    </div>`).join("");
+  return crumbsHtml() + `<div class="list-table">${rows}</div>`;
+}
+
+function daysListHtml(wi) {
+  const w = plan.weeks[wi];
+  if (!w) { nav.wi = null; return weeksListHtml(); }
+  const rows = w.days.map((d, di) => {
+    const kind = d.kind === "final" ? "final" : d.kind === "review" ? "review" : "study";
+    const tasks = dayTasks(d);
+    const kjChars = tasks.filter(t => (t.kind || "") === "kanji")
+      .flatMap(t => (t.text || "").split(/\s+/)).filter(Boolean).length;
+    const hasGroup = (d.tasks || []).some(t => (t.group || "").trim());
+    return `
+    <div class="list-row">
+      <span class="chip day-chip">📅 День ${di + 1}</span>
+      <span class="chip kind-chip ${kind === "review" ? "accent" : kind === "final" ? "orange" : ""}">${KIND[kind].label}</span>
+      <button class="row-main" data-act="day-edit" data-week="${wi}" data-day="${di}">
+        <b>${esc(d.title) || "День " + (di + 1)}</b>
+        <span class="note">${tasks.length} ${plural(tasks.length, ["задание", "задания", "заданий"])}${kjChars ? ` · ${kjChars} кандзи` : ""}${hasGroup ? " · группа материалов" : ""}</span>
+      </button>
+      <button class="btn small ghost" data-act="day-edit" data-week="${wi}" data-day="${di}">✎ Редактировать</button>
+      <button class="icon-btn" data-act="day-up" data-week="${wi}" data-day="${di}" title="Выше">↑</button>
+      <button class="icon-btn" data-act="day-down" data-week="${wi}" data-day="${di}" title="Ниже">↓</button>
+      <button class="icon-btn" data-act="day-del" data-week="${wi}" data-day="${di}" title="Удалить день">✕</button>
+    </div>`;
+  }).join("");
+  return crumbsHtml() + `<div class="list-table">${rows}</div>
+    <div class="row" style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn small ghost" data-act="day-add" data-week="${wi}">＋ день</button>
+      <button class="btn small ghost" data-act="week-edit" data-week="${wi}">🧭 Материалы недели</button>
+    </div>`;
+}
+
+/* форма дня (в модалке): два блока материалов, кандзи, заметки */
+function dayFormHtml(wi, di, day) {
   const tasks = day.tasks || [];
   const groups = { nm: [], web: [], kj: [], notes: [] };
   tasks.forEach((t, ti) => {
@@ -276,10 +403,8 @@ function dayEditorHtml(wi, di, day) {
     if (!webById.has(g)) { const grp = { g, items: [] }; webById.set(g, grp); webGroups.push(grp); }
     webById.get(g).items.push(pair);
   }
-  let groupNo = 0;
   const webBody = webGroups.map(grp => {
-    const rows = grp.items.map(([t, ti]) =>
-      taskRowHtml(wi, di, ti, t, { text: "Cure Dolly 1 · Основные типы предложений", url: "https://…" })).join("");
+    const rows = grp.items.map(([t, ti]) => taskLineHtml(wi, di, ti, t)).join("");
     return grp.g ? `
       <div class="task-group">
         <div class="col-head sub">Группа · ${grp.items.length} ${plural(grp.items.length, ["материал", "материала", "материалов"])} → карусель в просмотре
@@ -292,7 +417,7 @@ function dayEditorHtml(wi, di, day) {
   const nmCol = `
     <div class="col col-nm">
       <div class="col-head">🏠 Naminori · грамматика и слова</div>
-      ${groups.nm.map(([t, ti]) => taskRowHtml(wi, di, ti, t, { text: "Форма: 〜です", note: "Значение", url: "https://naminori.fun/grammar/…" })).join("")}
+      ${groups.nm.map(([t, ti]) => taskLineHtml(wi, di, ti, t)).join("")}
       <div class="row"><span class="spacer"></span>${addBtn("grammar", "＋ грамматика")}${addBtn("words", "＋ слова")}</div>
     </div>`;
   const webCol = `
@@ -305,11 +430,7 @@ function dayEditorHtml(wi, di, day) {
     <div class="col col-kj">
       <div class="col-head">⛩ Кандзи дня</div>
       ${groups.kj.map(([t, ti]) => `<div class="task-edit">
-        <div class="task-row kj-row-edit">
-          <input type="text" data-week="${wi}" data-day="${di}" data-task="${ti}" data-field="text"
-            value="${esc(t.text)}" placeholder="Кандзи дня через пробел: 一 人 二">
-          <button class="icon-btn" data-act="task-del" data-week="${wi}" data-day="${di}" data-task="${ti}" title="Удалить кандзи">✕</button>
-        </div>
+        ${taskLineHtml(wi, di, ti, t)}
         ${kjTilesHtml(t.text)}
       </div>`).join("")}
       <div class="row"><span class="spacer"></span>${addBtn("kanji", "＋ кандзи")}</div>
@@ -317,11 +438,11 @@ function dayEditorHtml(wi, di, day) {
   const notesCol = groups.notes.length ? `
     <div class="col col-notes">
       <div class="col-head">📝 Повторение и тест</div>
-      ${groups.notes.map(([t, ti]) => taskRowHtml(wi, di, ti, t, { text: "Повторить / тест дня" })).join("")}
+      ${groups.notes.map(([t, ti]) => taskLineHtml(wi, di, ti, t)).join("")}
       <div class="row"><span class="spacer"></span>${addBtn("review", "＋ заметка")}</div>
     </div>` : "";
 
-  return `<div class="editor-day">
+  return `
     <div class="row">
       <span class="chip day-chip">📅 День ${di + 1}</span>
       <select data-week="${wi}" data-day="${di}" data-field="kind" title="Тип дня">
@@ -330,70 +451,111 @@ function dayEditorHtml(wi, di, day) {
       </select>
       <input type="text" data-week="${wi}" data-day="${di}" data-field="title"
         value="${esc(day.title)}" placeholder="Подпись дня (необязательно)" style="flex:1;min-width:160px">
-      <button class="icon-btn" data-act="day-up" data-week="${wi}" data-day="${di}" title="Выше">↑</button>
-      <button class="icon-btn" data-act="day-down" data-week="${wi}" data-day="${di}" title="Ниже">↓</button>
-      <button class="icon-btn" data-act="day-del" data-week="${wi}" data-day="${di}" title="Удалить день">✕</button>
     </div>
     <div class="day-cols">${nmCol}${webCol}</div>
     ${kjCol}
     ${notesCol}
     <div class="row">
       <span class="note">${dayTasks(day).length} ${plural(dayTasks(day).length, ["задание", "задания", "заданий"])}</span>
-    </div>
-  </div>`;
+    </div>`;
 }
 
 const MAT_KIND = { video: "Видео", image: "Картинка", podcast: "Подкаст", link: "Ссылка" };
 
-function materialsEditorHtml(wi, week) {
-  const materials = week.materials || [];
-  return `<div class="videos-box">
-    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <span class="chip day-chip">🧭 Материалы недели</span>
-      <span class="note">${materials.length} ${plural(materials.length, ["материал", "материала", "материалов"])}</span>
-      <span style="flex:1"></span>
-      <button class="btn small ghost" data-act="mat-add" data-week="${wi}">＋ материал</button>
-    </div>
-    ${materials.map((m, mi) => `
-      <div class="video-row">
-        <select data-week="${wi}" data-mi="${mi}" data-mfield="kind" title="Тип материала">
-          ${Object.entries(MAT_KIND).map(([k, label]) =>
-            `<option value="${k}"${m.kind === k ? " selected" : ""}>${label}</option>`).join("")}
-        </select>
-        <input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="title" value="${esc(m.title)}" placeholder="Название материала">
-        <input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="url" value="${esc(m.url)}" placeholder="Ссылка: видео, картинка, подкаст…">
-        <button class="icon-btn" data-act="mat-del" data-week="${wi}" data-mi="${mi}" title="Удалить материал">✕</button>
-      </div>
-      <div class="video-row full"><input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="note" value="${esc(m.note)}" placeholder="Описание — что это и зачем (одна строка)"></div>
-      ${m.kind === "video" ? `<div class="video-row full"><input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="subs" value="${esc(m.subs)}" placeholder="Субтитры — где взять (например: .ass с jimaku.cc)"></div>` : ""}`).join("")}
-  </div>`;
-}
-
-function weekEditorHtml(wi, week) {
-  const days = week.days.map((d, di) => dayEditorHtml(wi, di, d)).join("");
-  return `<section class="week card editor-week" data-week="${wi}">
-    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <span class="week-num">Неделя ${wi + 1}</span>
-      <span class="note">${week.days.length} ${plural(week.days.length, ["день", "дня", "дней"])} · ${weekTasks(week)} ${plural(weekTasks(week), ["задание", "задания", "заданий"])}</span>
-      <span class="spacer" style="flex:1"></span>
-      <button class="icon-btn" data-act="week-up" data-week="${wi}" title="Неделя выше">↑</button>
-      <button class="icon-btn" data-act="week-down" data-week="${wi}" title="Неделя ниже">↓</button>
-      <button class="icon-btn" data-act="week-del" data-week="${wi}" title="Удалить неделю">✕</button>
-    </div>
+/* форма недели (в модалке): поля + список материалов + переход к дням */
+function weekFormHtml(wi, w) {
+  const materials = w.materials || [];
+  return `
     <div class="grid">
       <label>Тема недели
-        <input type="text" data-week="${wi}" data-field="theme" value="${esc(week.theme)}" placeholder="Например: Ядро предложения">
+        <input type="text" data-week="${wi}" data-field="theme" value="${esc(w.theme)}" placeholder="Например: Ядро предложения">
       </label>
       <label>Словарная тема
-        <input type="text" data-week="${wi}" data-field="vocab" value="${esc(week.vocab)}" placeholder="Например: знакомство, семья">
+        <input type="text" data-week="${wi}" data-field="vocab" value="${esc(w.vocab)}" placeholder="Например: знакомство, семья">
       </label>
       <label style="grid-column:1/-1">Кандзи недели (через пробел)
-        <input type="text" class="jp" data-week="${wi}" data-field="kanji" value="${esc(week.kanji)}" placeholder="一 人 二 十 日 月 …">
+        <input type="text" class="jp" data-week="${wi}" data-field="kanji" value="${esc(w.kanji)}" placeholder="一 人 二 十 日 月 …">
       </label>
     </div>
-    <div class="week-days">${materialsEditorHtml(wi, week)}${days}</div>
-    <div><button class="btn small ghost" data-act="day-add" data-week="${wi}">＋ день</button></div>
-  </section>`;
+    <div class="mat-box">
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="chip day-chip">🧭 Материалы недели</span>
+        <span class="note">${materials.length} ${plural(materials.length, ["материал", "материала", "материалов"])}</span>
+        <span class="spacer" style="flex:1"></span>
+        <button class="btn small ghost" data-act="mat-add" data-week="${wi}">＋ материал</button>
+      </div>
+      ${materials.map((m, mi) => {
+        const meta = MAT_META[m.kind] || MAT_META.link;
+        return `<div class="task-line">
+          <span class="chip">${meta.icon} ${meta.label}</span>
+          <button class="row-main" data-act="mat-edit" data-week="${wi}" data-mi="${mi}">
+            <b>${esc(m.title) || "Материал"}</b>
+            <span class="note">${esc(hostOf(m.url) || m.url || "без ссылки")}</span>
+          </button>
+          <button class="icon-btn" data-act="mat-up" data-week="${wi}" data-mi="${mi}" title="Выше">↑</button>
+          <button class="icon-btn" data-act="mat-down" data-week="${wi}" data-mi="${mi}" title="Ниже">↓</button>
+          <button class="icon-btn" data-act="mat-del" data-week="${wi}" data-mi="${mi}" title="Удалить материал">✕</button>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="modal-foot">
+      <button class="btn small ghost" data-modal-close>Готово</button>
+      <button class="btn small primary" data-act="week-days" data-week="${wi}">Дни недели →</button>
+    </div>`;
+}
+
+/* форма материала (в модалке) */
+function matFormHtml(wi, mi, mat) {
+  const subs = mat.kind === "video"
+    ? `<label style="grid-column:1/-1">Субтитры
+        <input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="subs" value="${esc(mat.subs)}" placeholder="Где взять: .ass с jimaku.cc …">
+      </label>`
+    : "";
+  return `<div class="grid">
+      <label>Тип
+        <select data-week="${wi}" data-mi="${mi}" data-mfield="kind" title="Тип материала">
+          ${Object.entries(MAT_KIND).map(([k, label]) =>
+            `<option value="${k}"${mat.kind === k ? " selected" : ""}>${label}</option>`).join("")}
+        </select>
+      </label>
+      <label>Название
+        <input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="title" value="${esc(mat.title)}" placeholder="Название материала">
+      </label>
+      <label style="grid-column:1/-1">Ссылка
+        <input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="url" value="${esc(mat.url)}" placeholder="Видео, картинка, подкаст…">
+      </label>
+      <label style="grid-column:1/-1">Описание
+        <input type="text" data-week="${wi}" data-mi="${mi}" data-mfield="note" value="${esc(mat.note)}" placeholder="Что это и зачем (одна строка)">
+      </label>
+      ${subs}
+    </div>
+    <div class="modal-foot"><button class="btn small primary" data-modal-close>Готово</button></div>`;
+}
+
+/* форма задания (в модалке) */
+function taskFormHtml(wi, di, ti, t) {
+  const kind = t.kind || "";
+  const ph = kind === "grammar" ? { text: "Форма: 〜です", note: "Значение", url: "https://naminori.fun/grammar/…" }
+    : kind === "kanji" ? { text: "Кандзи дня через пробел: 一 人 二" }
+    : kind === "cd" || kind === "tk" ? { text: "Cure Dolly 1 · Основные типы предложений", url: "https://…" }
+    : kind === "review" || kind === "test" || kind === "final" ? { text: "Повторить / тест дня" }
+    : { text: "Название материала", url: "https://…" };
+  return `<div class="grid">
+      <label style="grid-column:1/-1">${kind === "kanji" ? "Кандзи дня (через пробел)" : "Текст"}
+        <div class="task-edit">
+          <input type="text" class="${kind === "kanji" ? "jp" : ""}" data-week="${wi}" data-day="${di}" data-task="${ti}" data-field="text"
+            value="${esc(t.text)}" placeholder="${ph.text}">
+          ${kind === "kanji" ? kjTilesHtml(t.text) : ""}
+        </div>
+      </label>
+      ${kind === "grammar" ? `<label>Значение
+        <input type="text" data-week="${wi}" data-day="${di}" data-task="${ti}" data-field="note" value="${esc(t.note)}" placeholder="Значение">
+      </label>` : ""}
+      ${kind !== "kanji" ? `<label>Ссылка
+        <input type="text" data-week="${wi}" data-day="${di}" data-task="${ti}" data-field="url" value="${esc(t.url)}" placeholder="${ph.url || "Ссылка (необязательно)"}">
+      </label>` : ""}
+    </div>
+    <div class="modal-foot"><button class="btn small primary" data-modal-close>Готово</button></div>`;
 }
 
 /* ---------------- rendering: preview (лейаут демо: темы слева, материалы справа) ---------------- */
@@ -676,11 +838,12 @@ function applyModeUi() {
 function renderWeeks() {
   const root = $("#weeks");
   if (mode === "edit") {
-    root.innerHTML = plan.weeks.map((w, wi) => weekEditorHtml(wi, w)).join("");
+    if (nav.wi !== null && !plan.weeks[nav.wi]) nav.wi = null;
+    root.innerHTML = nav.wi === null ? weeksListHtml() : daysListHtml(nav.wi);
     $("#toggle-all").hidden = true;
     $("#add-week-btn").hidden = false;
-    $("#plans-hint").textContent = "Редактор: тема недели, дни и задания. Кнопка «Просмотр» сверху покажет план глазами ученика.";
-    $("#plans-heading").textContent = plan.name ? plan.name : "Недели плана";
+    $("#plans-hint").textContent = "Конструктор: список недель и дней, редактирование — в отдельных окнах. Кнопка «Просмотр» покажет план глазами ученика.";
+    $("#plans-heading").textContent = plan.name ? plan.name : "План";
   } else {
     let dayNum = 0;
     root.innerHTML = plan.weeks.map((w, wi) => {
@@ -762,24 +925,48 @@ document.addEventListener("change", e => {
   const el = e.target;
   if (el.dataset.mfield === "kind") {
     const m = plan.weeks[Number(el.dataset.week)]?.materials?.[Number(el.dataset.mi)];
-    if (m) { m.kind = el.value; saveState(); renderWeeks(); }
+    if (m) { m.kind = el.value; saveState(); renderWeeks(); refreshModals(); }
     return;
   }
   if (el.dataset.field === "kind") {
     const day = plan.weeks[Number(el.dataset.week)]?.days[Number(el.dataset.day)];
-    if (day) { day.kind = el.value; saveState(); renderWeeks(); }
+    if (day) { day.kind = el.value; saveState(); renderWeeks(); refreshModals(); }
   }
 });
 
+/* мастер-детейл: навигация списка + модалки поверх; после мутаций — перерисовка списка и окон */
+const commit = () => { saveState(); renderWeeks(); refreshModals(); };
+const closeAllModals = () => { while (modalStack.length) closeTopModal(); };
+
 document.addEventListener("click", e => {
-  const act = e.target.closest("[data-act]")?.dataset.act;
   const btn = e.target.closest("[data-act]");
+  const act = btn?.dataset.act;
   if (!btn || !act) return;
   const wi = Number(btn.dataset.week);
   const di = btn.dataset.day !== undefined ? Number(btn.dataset.day) : null;
+  const mi = btn.dataset.mi !== undefined ? Number(btn.dataset.mi) : null;
+  const ti = btn.dataset.task !== undefined ? Number(btn.dataset.task) : null;
   const week = plan.weeks[wi];
 
   switch (act) {
+    /* навигация и открытие окон */
+    case "crumb-weeks": nav.wi = null; renderWeeks(); return;
+    case "week-days":   closeAllModals(); nav.wi = wi; renderWeeks(); return;
+    case "week-edit":   openWeekModal(wi); return;
+    case "day-edit":    openDayModal(wi, di); return;
+    case "mat-edit":    openMatModal(wi, mi); return;
+    case "task-edit":   openTaskModal(wi, di, ti); return;
+
+    /* материалы недели */
+    case "mat-add": {
+      week.materials.push({ kind: "link", title: "", url: "", note: "" });
+      commit(); openMatModal(wi, week.materials.length - 1); return;
+    }
+    case "mat-del": week.materials.splice(mi, 1); commit(); return;
+    case "mat-up":   move(week.materials, mi, -1); commit(); return;
+    case "mat-down": move(week.materials, mi, +1); commit(); return;
+
+    /* задания и группы */
     case "task-add": {
       const kind = btn.dataset.kind || "link";
       const t = { text: "" };
@@ -789,30 +976,34 @@ document.addEventListener("click", e => {
       else if (kind === "review") { t.kind = "review"; }
       else { t.kind = "link"; t.url = ""; }
       if (btn.dataset.group) t.group = btn.dataset.group;
-      week.days[di].tasks.push(t); break;
+      week.days[di].tasks.push(t);
+      commit(); openTaskModal(wi, di, week.days[di].tasks.length - 1); return;
     }
-    case "group-add": {
+    case "task-del": week.days[di].tasks.splice(ti, 1); commit(); return;
+    case "group-add":
       week.days[di].tasks.push({ kind: "link", text: "", url: "", group: "g" + Date.now().toString(36) });
-      break;
-    }
+      commit(); return;
     case "group-del": {
       const g = btn.dataset.group;
       week.days[di].tasks.forEach(t => { if (t.group === g) delete t.group; });
-      break;
+      commit(); return;
     }
-    case "task-del":    week.days[di].tasks.splice(Number(btn.dataset.task), 1); break;
-    case "mat-add":     week.materials.push({ kind: "link", title: "", url: "", note: "" }); break;
-    case "mat-del":     week.materials.splice(Number(btn.dataset.mi), 1); break;
-    case "day-add":     week.days.push(makeDay()); break;
-    case "day-del":     week.days.splice(di, 1); break;
-    case "day-up":      move(week.days, di, -1); break;
-    case "day-down":    move(week.days, di, +1); break;
-    case "week-up":     move(plan.weeks, wi, -1); break;
-    case "week-down":   move(plan.weeks, wi, +1); break;
-    case "week-del":    plan.weeks.splice(wi, 1); if (!plan.weeks.length) plan.weeks.push(makeWeek()); break;
+
+    /* дни и недели */
+    case "day-add":   week.days.push(makeDay()); commit(); return;
+    case "day-del":   closeAllModals(); week.days.splice(di, 1); commit(); return;
+    case "day-up":    closeAllModals(); move(week.days, di, -1); commit(); return;
+    case "day-down":  closeAllModals(); move(week.days, di, +1); commit(); return;
+    case "week-up":   closeAllModals(); move(plan.weeks, wi, -1); commit(); return;
+    case "week-down": closeAllModals(); move(plan.weeks, wi, +1); commit(); return;
+    case "week-del":
+      closeAllModals();
+      plan.weeks.splice(wi, 1);
+      if (!plan.weeks.length) plan.weeks.push(makeWeek());
+      nav.wi = null;
+      commit(); return;
     default: return;
   }
-  renderAll(); saveState();
 });
 
 /* аккордеон недель в режиме просмотра */
@@ -844,6 +1035,7 @@ $("#add-week-btn").onclick = () => {
 
 $("#mode-btn").onclick = () => {
   mode = mode === "edit" ? "view" : "edit";
+  nav.wi = null;
   renderAll();
 };
 
@@ -915,7 +1107,8 @@ miningOverlay.addEventListener("click", e => { if (e.target === miningOverlay) c
 document.addEventListener("click", e => { if (e.target.closest("[data-guide]")) openMining(); });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (!miningOverlay.hidden) closeMining();
+  if (modalStack.length) closeTopModal();
+  else if (!miningOverlay.hidden) closeMining();
   else if (!helpOverlay.hidden) closeHelp();
 });
 

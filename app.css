@@ -591,6 +591,27 @@ a.g-item:hover{border-color:var(--accent)}
 }
 .guide-tip a{color:var(--accent);font-weight:600;text-decoration:underline dotted}
 
+/* ---------- master-detail: крошки, списки сущностей, модалки редактирования ---------- */
+.crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.crumb{font-size:13px;font-weight:700;color:var(--text-2);background:var(--tile);border:1px solid var(--line-subtle);border-radius:var(--r-pill);padding:6px 12px}
+button.crumb{cursor:pointer}
+button.crumb:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line-subtle));color:var(--text-1)}
+.crumb.current{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line-subtle))}
+.crumb-sep{color:var(--text-3)}
+.list-table{display:flex;flex-direction:column;gap:8px}
+.list-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:var(--tile);border:1px solid var(--line-subtle);border-radius:12px}
+.list-row .btn.small{height:32px}
+.row-main{flex:1;min-width:200px;text-align:left;display:flex;flex-direction:column;gap:3px;background:none;border:none;padding:0;cursor:pointer;color:var(--text-1)}
+.row-main b{font-size:14.5px}
+.row-main .note{font-size:12.5px;color:var(--text-3)}
+.task-line{display:flex;gap:8px;align-items:center;padding:7px 10px;background:var(--tile);border:1px solid var(--line-subtle);border-radius:10px}
+.task-line .row-main{min-width:120px}
+.task-line .row-main b{font-size:13px}
+.kind-chip.accent{color:var(--accent)}
+.kind-chip.orange{color:var(--orange)}
+.mat-box{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,var(--tile));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line-subtle))}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
 footer{
   max-width:1376px;margin-inline:auto;width:100%;
   padding:18px 32px 32px;color:var(--text-3);font-size:12.5px;
