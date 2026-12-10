@@ -303,6 +303,14 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
 .weeks-head .hint{color:var(--text-3);font-size:13px}
 .link-btn{background:none;border:none;font-size:13px;font-weight:600;color:var(--accent);padding:4px 8px}
 .link-btn:hover{text-decoration:underline}
+/* скелетон, пока JS готовит недели — вместо «чёрной» пустоты при переходе */
+.week-skeleton{display:flex;flex-direction:column;gap:18px}
+.skeleton-week{
+  height:64px;border:1px solid var(--line-subtle);border-radius:var(--r-card-group);
+  background:linear-gradient(90deg,var(--card) 25%,var(--control) 50%,var(--card) 75%);
+  background-size:200% 100%;animation:skel 1.4s linear infinite;
+}
+@keyframes skel{to{background-position:-200% 0}}
 
 .week{display:flex;flex-direction:column;gap:10px}
 .week-head-btn{
