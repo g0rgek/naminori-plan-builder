@@ -1,4 +1,8 @@
 /* Naminori · палитра winter — значения токенов сняты с живого сайта naminori.fun */
+/* плавная смена страниц вместо фликера (View Transitions, Chrome/Edge 126+; старые браузеры просто игнорируют) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation-duration:.16s}
+::view-transition-new(root){animation-duration:.16s}
 :root{
   --bg:#10141c;                 /* --nm-bg */
   --glass:#10141cc7;            /* --nm-art-backing */
@@ -95,6 +99,10 @@ a.side-sub:hover{color:var(--text-1)}
 }
 .side-foot a:hover{color:var(--text-1);background:var(--control)}
 .content{min-width:0;display:flex;flex-direction:column;min-height:100vh}
+@media (prefers-reduced-motion:no-preference){
+  .content{animation:content-in .2s ease-out}
+  @keyframes content-in{from{opacity:.55}to{opacity:1}}
+}
 
 /* ---------- верхняя панель (nm-appbar) ---------- */
 .app-bar{
