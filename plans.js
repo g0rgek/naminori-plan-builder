@@ -658,8 +658,6 @@ function dayPreviewHtml(num, day) {
 
   const badges = [];
   if (gram.length) badges.push(`${gram.length} ${plural(gram.length, ["конструкция", "конструкции", "конструкций"])}`);
-  if (cd.length) badges.push("Cure Dolly");
-  if (tk.length) badges.push("Tae Kim");
   if (kj.length) badges.push(`${kj[0].text.split(/\s+/).filter(Boolean).length} кандзи`);
   if (reviews.length) badges.push("🔁 повторение");
   if (finals.length) badges.push("🏁 экзамен");
