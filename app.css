@@ -379,6 +379,8 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
 @media (max-width:760px){.editor-week .grid{grid-template-columns:1fr}}
 .editor-week .grid label{font-size:12px;font-weight:700;color:var(--text-3);display:flex;flex-direction:column;gap:5px}
 .editor-week .week-tools{display:flex;gap:8px;flex-wrap:wrap}
+/* заголовок дня в редакторе — заметнее серой подложки */
+.day-chip{font-size:14px;font-weight:800;color:var(--text-1)}
 
 /* ---------- день ---------- */
 .day{

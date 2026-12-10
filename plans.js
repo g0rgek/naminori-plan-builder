@@ -223,7 +223,7 @@ function dayEditorHtml(wi, di, day) {
   const tasks = (day.tasks || []).map((t, ti) => taskRowHtml(wi, di, ti, t)).join("");
   return `<div class="editor-day">
     <div class="row">
-      <span class="chip">День ${di + 1}</span>
+      <span class="chip day-chip">📅 День ${di + 1}</span>
       <select data-week="${wi}" data-day="${di}" data-field="kind" title="Тип дня">
         ${Object.entries(KIND).map(([k, v]) =>
           `<option value="${k}"${day.kind === k ? " selected" : ""}>${v.label}</option>`).join("")}
