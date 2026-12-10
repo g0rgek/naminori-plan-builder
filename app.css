@@ -359,10 +359,11 @@ a.nm-row:hover{border-color:var(--accent);transform:translateY(-2px)}
 /* раскрытая неделя: заливка уходит под кнопку и продолжается в неё — верх углов прямой и спрятан под кнопкой */
 .week-days{
   display:flex;flex-direction:column;gap:9px;
-  padding:14px;margin:0 4px 6px;
+  padding:14px;margin:0 0 6px;
   background:#232b3a;
   border:1px solid #2f3949;border-top:none;
-  border-radius:0 0 var(--r-card-group) var(--r-card-group);
+  /* верхние углы = радиус кнопки и то же смещение: кривые совпадают, границы кнопки продолжаются в границы подложки */
+  border-radius:var(--r-card-group);
 }
 /* заливка не гаснет по клику: она лежит внутри .week-days-clip и схлопывается вместе с контентом */
 
